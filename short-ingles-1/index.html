@@ -188,6 +188,22 @@
         pointer-events: none;
       }
 
+      /* Discreet semitransparent top-center watermark inside Shorts safe zone */
+      #watermark {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 218px;
+        text-align: center;
+        font-family: 'Poppins', sans-serif;
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: rgba(20, 24, 33, 0.34);
+        z-index: 30;
+        pointer-events: none;
+      }
+
       /* Sub-composition host container */
       .scene-host {
         position: absolute;
@@ -201,7 +217,7 @@
       id="root"
       data-composition-id="main"
       data-start="0"
-      data-duration="50"
+      data-duration="59.32"
       data-width="1080"
       data-height="1920"
       data-fps="60"
@@ -211,6 +227,7 @@
       <div id="paper-frame" data-layout-ignore></div>
       <div id="margin-line" data-layout-ignore></div>
       <div id="page-tag" data-layout-ignore>ENGLISH NOTES</div>
+      <div id="watermark" data-layout-ignore>Inglésnapracticamafh</div>
 
       <!-- Subtle spiral binding rings along far left edge -->
       <svg id="notebook-binding" viewBox="0 0 56 1920" data-layout-ignore aria-hidden="true">
@@ -231,8 +248,8 @@
         class="scene-host"
         data-composition-id="hook"
         data-composition-src="compositions/hook.html"
-        data-start="0"
-        data-duration="3.0"
+        data-start="0.0"
+        data-duration="7.19"
         data-track-index="1"
         data-track-kind="graphics"
         data-width="1080"
@@ -244,8 +261,8 @@
         class="scene-host"
         data-composition-id="word-1"
         data-composition-src="compositions/word-1.html"
-        data-start="3.0"
-        data-duration="8.8"
+        data-start="7.19"
+        data-duration="10.48"
         data-track-index="1"
         data-track-kind="graphics"
         data-width="1080"
@@ -257,8 +274,8 @@
         class="scene-host"
         data-composition-id="word-2"
         data-composition-src="compositions/word-2.html"
-        data-start="11.8"
-        data-duration="8.8"
+        data-start="17.67"
+        data-duration="9.95"
         data-track-index="1"
         data-track-kind="graphics"
         data-width="1080"
@@ -270,8 +287,8 @@
         class="scene-host"
         data-composition-id="word-3"
         data-composition-src="compositions/word-3.html"
-        data-start="20.6"
-        data-duration="8.8"
+        data-start="27.62"
+        data-duration="10.0"
         data-track-index="1"
         data-track-kind="graphics"
         data-width="1080"
@@ -283,8 +300,8 @@
         class="scene-host"
         data-composition-id="word-4"
         data-composition-src="compositions/word-4.html"
-        data-start="29.4"
-        data-duration="8.8"
+        data-start="37.62"
+        data-duration="9.11"
         data-track-index="1"
         data-track-kind="graphics"
         data-width="1080"
@@ -296,8 +313,8 @@
         class="scene-host"
         data-composition-id="word-5"
         data-composition-src="compositions/word-5.html"
-        data-start="38.2"
-        data-duration="8.8"
+        data-start="46.73"
+        data-duration="7.31"
         data-track-index="1"
         data-track-kind="graphics"
         data-width="1080"
@@ -309,8 +326,8 @@
         class="scene-host"
         data-composition-id="cta"
         data-composition-src="compositions/cta.html"
-        data-start="47.0"
-        data-duration="3.0"
+        data-start="54.04"
+        data-duration="5.28"
         data-track-index="1"
         data-track-kind="graphics"
         data-width="1080"
@@ -467,50 +484,90 @@
       <div id="desk-strip" data-layout-ignore></div>
       <div id="desk-surface" data-layout-ignore></div>
 
-      <!-- SFX Audio Lanes (bundled real SFX from media-use) -->
-      <!-- Lane 3: primary transitions, hook, word reveals, red buzzer, CTA -->
-      <audio id="sfx-hook-hit" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="0.02" data-duration="0.82" data-fade-out="0.2" data-volume="0.55" data-track-index="3"></audio>
-      <audio id="sfx-hook-pop" class="clip" src="assets/sfx/pop.mp3" data-start="0.56" data-duration="0.45" data-volume="0.45" data-track-index="4"></audio>
-      <audio id="sfx-w1-in" class="clip" src="assets/sfx/whoosh.mp3" data-start="2.98" data-duration="0.52" data-volume="0.42" data-track-index="3"></audio>
+      <!-- SFX Audio Lanes (lowered volume so bilingual voiceover stays crystal clear) -->
+      <audio id="sfx-hook-hit" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="0.02" data-duration="0.65" data-fade-out="0.22" data-volume="0.09" data-track-index="3"></audio>
+      <audio id="sfx-hook-pop" class="clip" src="assets/sfx/pop.mp3" data-start="0.56" data-duration="0.40" data-volume="0.14" data-track-index="4"></audio>
+      <audio id="sfx-w1-in" class="clip" src="assets/sfx/whoosh.mp3" data-start="7.17" data-duration="0.48" data-volume="0.11" data-track-index="3"></audio>
 
-      <!-- Word 1 (3.0 - 11.8s) -->
-      <audio id="sfx-w1-red" class="clip" src="assets/sfx/pop.mp3" data-start="4.56" data-duration="0.45" data-volume="0.48" data-track-index="3"></audio>
-      <audio id="sfx-w1-err" class="clip" src="assets/sfx/error.mp3" data-start="6.22" data-duration="0.68" data-fade-out="0.16" data-volume="0.42" data-track-index="3"></audio>
-      <audio id="sfx-w1-ok" class="clip" src="assets/sfx/ping.mp3" data-start="6.97" data-duration="0.85" data-fade-out="0.2" data-volume="0.5" data-track-index="4"></audio>
-      <audio id="sfx-w1-tip" class="clip" src="assets/sfx/click-soft.mp3" data-start="8.82" data-duration="0.34" data-volume="0.45" data-track-index="3"></audio>
-      <audio id="sfx-w1-out" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="11.52" data-duration="0.5" data-volume="0.4" data-track-index="3"></audio>
+      <!-- Word 1 (7.19 - 17.67s) -->
+      <audio id="sfx-w1-red" class="clip" src="assets/sfx/pop.mp3" data-start="8.142" data-duration="0.40" data-volume="0.14" data-track-index="3"></audio>
+      <audio id="sfx-w1-err" class="clip" src="assets/sfx/error.mp3" data-start="9.99" data-duration="0.55" data-fade-out="0.16" data-volume="0.20" data-track-index="3"></audio>
+      <audio id="sfx-w1-ok" class="clip" src="assets/sfx/ping.mp3" data-start="11.706" data-duration="0.55" data-fade-out="0.22" data-volume="0.16" data-track-index="4"></audio>
+      <audio id="sfx-w1-tip" class="clip" src="assets/sfx/click-soft.mp3" data-start="12.574" data-duration="0.30" data-volume="0.14" data-track-index="3"></audio>
+      <audio id="sfx-w1-out" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="17.41" data-duration="0.44" data-volume="0.10" data-track-index="3"></audio>
 
-      <!-- Word 2 (11.8 - 20.6s) -->
-      <audio id="sfx-w2-red" class="clip" src="assets/sfx/pop.mp3" data-start="13.36" data-duration="0.45" data-volume="0.48" data-track-index="3"></audio>
-      <audio id="sfx-w2-err" class="clip" src="assets/sfx/error.mp3" data-start="15.02" data-duration="0.68" data-fade-out="0.16" data-volume="0.42" data-track-index="3"></audio>
-      <audio id="sfx-w2-ok" class="clip" src="assets/sfx/chime.mp3" data-start="15.77" data-duration="1.1" data-fade-out="0.25" data-volume="0.52" data-track-index="4"></audio>
-      <audio id="sfx-w2-tip" class="clip" src="assets/sfx/click-soft.mp3" data-start="17.62" data-duration="0.34" data-volume="0.45" data-track-index="3"></audio>
-      <audio id="sfx-w2-out" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="20.32" data-duration="0.5" data-volume="0.4" data-track-index="3"></audio>
+      <!-- Word 2 (17.67 - 27.62s) -->
+      <audio id="sfx-w2-red" class="clip" src="assets/sfx/pop.mp3" data-start="18.862" data-duration="0.40" data-volume="0.14" data-track-index="3"></audio>
+      <audio id="sfx-w2-err" class="clip" src="assets/sfx/error.mp3" data-start="20.878" data-duration="0.55" data-fade-out="0.16" data-volume="0.20" data-track-index="3"></audio>
+      <audio id="sfx-w2-ok" class="clip" src="assets/sfx/chime.mp3" data-start="22.762" data-duration="0.65" data-fade-out="0.22" data-volume="0.16" data-track-index="4"></audio>
+      <audio id="sfx-w2-tip" class="clip" src="assets/sfx/click-soft.mp3" data-start="23.606" data-duration="0.30" data-volume="0.14" data-track-index="3"></audio>
+      <audio id="sfx-w2-out" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="27.362" data-duration="0.44" data-volume="0.10" data-track-index="3"></audio>
 
-      <!-- Word 3 (20.6 - 29.4s) -->
-      <audio id="sfx-w3-red" class="clip" src="assets/sfx/pop.mp3" data-start="22.16" data-duration="0.45" data-volume="0.48" data-track-index="3"></audio>
-      <audio id="sfx-w3-err" class="clip" src="assets/sfx/error.mp3" data-start="23.82" data-duration="0.68" data-fade-out="0.16" data-volume="0.42" data-track-index="3"></audio>
-      <audio id="sfx-w3-ok" class="clip" src="assets/sfx/sparkle.mp3" data-start="24.57" data-duration="0.95" data-fade-out="0.22" data-volume="0.48" data-track-index="4"></audio>
-      <audio id="sfx-w3-tip" class="clip" src="assets/sfx/click-soft.mp3" data-start="26.42" data-duration="0.34" data-volume="0.45" data-track-index="3"></audio>
-      <audio id="sfx-w3-out" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="29.12" data-duration="0.5" data-volume="0.4" data-track-index="3"></audio>
+      <!-- Word 3 (27.62 - 37.62s) -->
+      <audio id="sfx-w3-red" class="clip" src="assets/sfx/pop.mp3" data-start="28.788" data-duration="0.40" data-volume="0.14" data-track-index="3"></audio>
+      <audio id="sfx-w3-err" class="clip" src="assets/sfx/error.mp3" data-start="30.876" data-duration="0.55" data-fade-out="0.16" data-volume="0.20" data-track-index="3"></audio>
+      <audio id="sfx-w3-ok" class="clip" src="assets/sfx/sparkle.mp3" data-start="32.592" data-duration="0.6" data-fade-out="0.22" data-volume="0.11" data-track-index="4"></audio>
+      <audio id="sfx-w3-tip" class="clip" src="assets/sfx/click-soft.mp3" data-start="33.388" data-duration="0.30" data-volume="0.14" data-track-index="3"></audio>
+      <audio id="sfx-w3-out" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="37.36" data-duration="0.44" data-volume="0.10" data-track-index="3"></audio>
 
-      <!-- Word 4 (29.4 - 38.2s) -->
-      <audio id="sfx-w4-red" class="clip" src="assets/sfx/pop.mp3" data-start="30.96" data-duration="0.45" data-volume="0.48" data-track-index="3"></audio>
-      <audio id="sfx-w4-err" class="clip" src="assets/sfx/error.mp3" data-start="32.62" data-duration="0.68" data-fade-out="0.16" data-volume="0.42" data-track-index="3"></audio>
-      <audio id="sfx-w4-ok" class="clip" src="assets/sfx/ping.mp3" data-start="33.37" data-duration="0.85" data-fade-out="0.2" data-volume="0.52" data-track-index="4"></audio>
-      <audio id="sfx-w4-tip" class="clip" src="assets/sfx/click-soft.mp3" data-start="35.22" data-duration="0.34" data-volume="0.45" data-track-index="3"></audio>
-      <audio id="sfx-w4-out" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="37.92" data-duration="0.5" data-volume="0.4" data-track-index="3"></audio>
+      <!-- Word 4 (37.62 - 46.73s) -->
+      <audio id="sfx-w4-red" class="clip" src="assets/sfx/pop.mp3" data-start="38.74" data-duration="0.40" data-volume="0.14" data-track-index="3"></audio>
+      <audio id="sfx-w4-err" class="clip" src="assets/sfx/error.mp3" data-start="40.228" data-duration="0.55" data-fade-out="0.16" data-volume="0.20" data-track-index="3"></audio>
+      <audio id="sfx-w4-ok" class="clip" src="assets/sfx/ping.mp3" data-start="42.112" data-duration="0.55" data-fade-out="0.22" data-volume="0.16" data-track-index="4"></audio>
+      <audio id="sfx-w4-tip" class="clip" src="assets/sfx/click-soft.mp3" data-start="42.812" data-duration="0.30" data-volume="0.14" data-track-index="3"></audio>
+      <audio id="sfx-w4-out" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="46.472" data-duration="0.44" data-volume="0.10" data-track-index="3"></audio>
 
-      <!-- Word 5 (38.2 - 47.0s) -->
-      <audio id="sfx-w5-red" class="clip" src="assets/sfx/pop.mp3" data-start="39.76" data-duration="0.45" data-volume="0.48" data-track-index="3"></audio>
-      <audio id="sfx-w5-err" class="clip" src="assets/sfx/error.mp3" data-start="41.42" data-duration="0.68" data-fade-out="0.16" data-volume="0.42" data-track-index="3"></audio>
-      <audio id="sfx-w5-ok" class="clip" src="assets/sfx/chime.mp3" data-start="42.17" data-duration="1.1" data-fade-out="0.25" data-volume="0.52" data-track-index="4"></audio>
-      <audio id="sfx-w5-tip" class="clip" src="assets/sfx/click-soft.mp3" data-start="44.02" data-duration="0.34" data-volume="0.45" data-track-index="3"></audio>
-      <audio id="sfx-w5-out" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="46.72" data-duration="0.28" data-fade-out="0.08" data-volume="0.4" data-track-index="3"></audio>
+      <!-- Word 5 (46.73 - 54.04s) -->
+      <audio id="sfx-w5-red" class="clip" src="assets/sfx/pop.mp3" data-start="47.682" data-duration="0.40" data-volume="0.14" data-track-index="3"></audio>
+      <audio id="sfx-w5-err" class="clip" src="assets/sfx/error.mp3" data-start="49.05" data-duration="0.55" data-fade-out="0.16" data-volume="0.20" data-track-index="3"></audio>
+      <audio id="sfx-w5-ok" class="clip" src="assets/sfx/chime.mp3" data-start="50.022" data-duration="0.65" data-fade-out="0.22" data-volume="0.16" data-track-index="4"></audio>
+      <audio id="sfx-w5-tip" class="clip" src="assets/sfx/click-soft.mp3" data-start="50.866" data-duration="0.30" data-volume="0.14" data-track-index="3"></audio>
+      <audio id="sfx-w5-out" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="53.782" data-duration="0.28" data-fade-out="0.08" data-volume="0.10" data-track-index="3"></audio>
 
-      <!-- CTA (47.0 - 50.0s, abrupt cut at 50.0s!) -->
-      <audio id="sfx-cta-hit" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="47.02" data-duration="0.82" data-fade-out="0.2" data-volume="0.55" data-track-index="3"></audio>
-      <audio id="sfx-cta-notif" class="clip" src="assets/sfx/notification.mp3" data-start="47.38" data-duration="1.5" data-fade-out="0.25" data-volume="0.45" data-track-index="4"></audio>
+      <!-- CTA (54.04 - 59.32s, abrupt cut at 59.32s!) -->
+      <audio id="sfx-cta-hit" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="54.06" data-duration="0.65" data-fade-out="0.22" data-volume="0.09" data-track-index="3"></audio>
+      <audio id="sfx-cta-notif" class="clip" src="assets/sfx/notification.mp3" data-start="54.4" data-duration="1.1" data-fade-out="0.25" data-volume="0.14" data-track-index="4"></audio>
+
+      <!-- Bilingual Voiceover Lanes (pt-BR-AntonioNeural +10% & en-US-AndrewNeural) -->
+      <audio id="vo-hook" class="clip" src="assets/voice/hook.mp3" data-start="0.08" data-duration="6.792" data-volume="1.0" data-track-index="5"></audio>
+
+      <!-- Word 1 Voiceover -->
+      <audio id="vo-w1-intro" class="clip" src="assets/voice/w1_intro.mp3" data-start="7.25" data-duration="0.792" data-volume="1.0" data-track-index="5"></audio>
+      <audio id="vo-w1-wrong" class="clip" src="assets/voice/w1_wrong.mp3" data-start="8.142" data-duration="1.728" data-volume="1.0" data-track-index="5"></audio>
+      <audio id="vo-w1-lead" class="clip" src="assets/voice/w1_lead.mp3" data-start="9.99" data-duration="1.656" data-volume="1.0" data-track-index="5"></audio>
+      <audio id="vo-w1-en" class="clip" src="assets/voice/w1_en.mp3" data-start="11.706" data-duration="0.648" data-volume="1.0" data-track-index="6"></audio>
+      <audio id="vo-w1-tip" class="clip" src="assets/voice/w1_tip.mp3" data-start="12.574" data-duration="4.656" data-volume="1.0" data-track-index="5"></audio>
+
+      <!-- Word 2 Voiceover -->
+      <audio id="vo-w2-intro" class="clip" src="assets/voice/w2_intro.mp3" data-start="17.73" data-duration="1.032" data-volume="1.0" data-track-index="5"></audio>
+      <audio id="vo-w2-wrong" class="clip" src="assets/voice/w2_wrong.mp3" data-start="18.862" data-duration="1.896" data-volume="1.0" data-track-index="5"></audio>
+      <audio id="vo-w2-lead" class="clip" src="assets/voice/w2_lead.mp3" data-start="20.878" data-duration="1.824" data-volume="1.0" data-track-index="5"></audio>
+      <audio id="vo-w2-en" class="clip" src="assets/voice/w2_en.mp3" data-start="22.762" data-duration="0.624" data-volume="1.0" data-track-index="6"></audio>
+      <audio id="vo-w2-tip" class="clip" src="assets/voice/w2_tip.mp3" data-start="23.606" data-duration="3.576" data-volume="1.0" data-track-index="5"></audio>
+
+      <!-- Word 3 Voiceover -->
+      <audio id="vo-w3-intro" class="clip" src="assets/voice/w3_intro.mp3" data-start="27.68" data-duration="1.008" data-volume="1.0" data-track-index="5"></audio>
+      <audio id="vo-w3-wrong" class="clip" src="assets/voice/w3_wrong.mp3" data-start="28.788" data-duration="1.968" data-volume="1.0" data-track-index="5"></audio>
+      <audio id="vo-w3-lead" class="clip" src="assets/voice/w3_lead.mp3" data-start="30.876" data-duration="1.656" data-volume="1.0" data-track-index="5"></audio>
+      <audio id="vo-w3-en" class="clip" src="assets/voice/w3_en.mp3" data-start="32.592" data-duration="0.576" data-volume="1.0" data-track-index="6"></audio>
+      <audio id="vo-w3-tip" class="clip" src="assets/voice/w3_tip.mp3" data-start="33.388" data-duration="3.792" data-volume="1.0" data-track-index="5"></audio>
+
+      <!-- Word 4 Voiceover -->
+      <audio id="vo-w4-intro" class="clip" src="assets/voice/w4_intro.mp3" data-start="37.68" data-duration="0.96" data-volume="1.0" data-track-index="5"></audio>
+      <audio id="vo-w4-wrong" class="clip" src="assets/voice/w4_wrong.mp3" data-start="38.74" data-duration="1.368" data-volume="1.0" data-track-index="5"></audio>
+      <audio id="vo-w4-lead" class="clip" src="assets/voice/w4_lead.mp3" data-start="40.228" data-duration="1.824" data-volume="1.0" data-track-index="5"></audio>
+      <audio id="vo-w4-en" class="clip" src="assets/voice/w4_en.mp3" data-start="42.112" data-duration="0.48" data-volume="1.0" data-track-index="6"></audio>
+      <audio id="vo-w4-tip" class="clip" src="assets/voice/w4_tip.mp3" data-start="42.812" data-duration="3.48" data-volume="1.0" data-track-index="5"></audio>
+
+      <!-- Word 5 Voiceover -->
+      <audio id="vo-w5-intro" class="clip" src="assets/voice/w5_intro.mp3" data-start="46.79" data-duration="0.792" data-volume="1.0" data-track-index="5"></audio>
+      <audio id="vo-w5-wrong" class="clip" src="assets/voice/w5_wrong.mp3" data-start="47.682" data-duration="1.248" data-volume="1.0" data-track-index="5"></audio>
+      <audio id="vo-w5-lead" class="clip" src="assets/voice/w5_lead.mp3" data-start="49.05" data-duration="0.912" data-volume="1.0" data-track-index="5"></audio>
+      <audio id="vo-w5-en" class="clip" src="assets/voice/w5_en.mp3" data-start="50.022" data-duration="0.624" data-volume="1.0" data-track-index="6"></audio>
+      <audio id="vo-w5-tip" class="clip" src="assets/voice/w5_tip.mp3" data-start="50.866" data-duration="2.736" data-volume="1.0" data-track-index="5"></audio>
+
+      <!-- CTA Voiceover -->
+      <audio id="vo-cta" class="clip" src="assets/voice/cta.mp3" data-start="54.12" data-duration="4.824" data-volume="1.0" data-track-index="5"></audio>
     </div>
 
     <script>
@@ -565,31 +622,32 @@
       tl.set("#prof-body", { y: 0 }, 0);
       tl.set("#prof-right-hand", { rotation: 0, y: 0 }, 0);
 
-      // Periodic deterministic blinks across 0..50s (no repeat: -1)
-      for (let bt = 1.9; bt < 49.4; bt += 3.15) {
+      // Periodic deterministic blinks across 0..59.32s (no repeat: -1)
+      for (let bt = 1.9; bt < 58.72; bt += 3.15) {
         tl.to("#eye-l, #eye-r", { scaleY: 0.1, duration: 0.06, ease: "power2.in" }, bt);
         tl.to("#eye-l, #eye-r", { scaleY: 1, duration: 0.08, ease: "power2.out" }, bt + 0.07);
       }
 
-      // Gentle teacher breathing rhythm clamped cleanly under 50.0s
-      for (let br = 0; br < 47.7; br += 2.2) {
+      // Gentle teacher breathing rhythm clamped cleanly under 59.32s
+      for (let br = 0; br < 57.02; br += 2.2) {
         tl.to("#prof-body", { y: -4.5, duration: 1.1, ease: "sine.inOut" }, br);
         tl.to("#prof-body", { y: 0, duration: 1.1, ease: "sine.inOut" }, br + 1.1);
       }
 
-      // HOOK (0.0 - 3.0s): excited raised brows, big smile, waving right hand pointing at headline
+      // HOOK (0.0 - 7.19s): excited raised brows, big smile, waving right hand pointing at headline
       tl.to("#brow-l", { y: -6, duration: 0.25, ease: "power2.out" }, 0.05);
       tl.to("#brow-r", { y: -6, duration: 0.25, ease: "power2.out" }, 0.05);
       tl.to("#prof-right-hand", { rotation: -12, y: -10, duration: 0.26, ease: "back.out(1.6)" }, 0.12);
-      tl.to("#prof-right-hand", { rotation: 4, y: 0, duration: 0.28, ease: "power2.out" }, 1.5);
+      tl.to("#prof-right-hand", { rotation: 4, y: 0, duration: 0.28, ease: "power2.out" }, 3.236);
       tl.to("#prof-head", { rotation: -3, duration: 0.24, ease: "power2.out" }, 0.2);
-      tl.to("#prof-head", { rotation: 3, duration: 0.24, ease: "power2.out" }, 1.55);
+      tl.to("#prof-head", { rotation: 3, duration: 0.24, ease: "power2.out" }, 3.451);
       movePointer(0.24, 560, "#D62828", 0.34);
 
-      // 5 WORD SCENES (each 8.8s starting at 3.0s)
-      const wordStarts = [3.0, 11.8, 20.6, 29.4, 38.2];
-      wordStarts.forEach((s) => {
-        // 0.0s: English word arrives — curious glance UP, pointer glides to English word card
+      // 5 WORD SCENES (synced to exact bilingual audio durations)
+      const wordSpecs = [{"s": 7.19, "red": 0.952, "strike": 2.8, "green": 4.516, "tip": 5.384, "settle": 10.07}, {"s": 17.67, "red": 1.192, "strike": 3.208, "green": 5.092, "tip": 5.936, "settle": 9.542}, {"s": 27.62, "red": 1.168, "strike": 3.256, "green": 4.972, "tip": 5.768, "settle": 9.59}, {"s": 37.62, "red": 1.12, "strike": 2.608, "green": 4.492, "tip": 5.192, "settle": 8.702}, {"s": 46.73, "red": 0.952, "strike": 2.32, "green": 3.292, "tip": 4.136, "settle": 6.902}];
+      wordSpecs.forEach((w) => {
+        const s = w.s;
+        // English word arrives — curious glance UP, pointer glides to English word card
         setMouth(s, "#mouth-smile");
         tl.to("#brow-l", { y: -3, rotation: 0, duration: 0.22, ease: "power2.out" }, s);
         tl.to("#brow-r", { y: -3, rotation: 0, duration: 0.22, ease: "power2.out" }, s);
@@ -597,50 +655,50 @@
         tl.to("#prof-right-hand", { rotation: 0, y: 0, duration: 0.28, ease: "power2.out" }, s);
         movePointer(s + 0.04, 454, "#1D4ED8", 0.36);
 
-        // 1.55s: Red wrong pronunciation — skeptical brow, "oops" O-mouth, pointer slides to Red card
-        setMouth(s + 1.55, "#mouth-oops");
-        tl.to("#brow-l", { y: 2, rotation: 6, duration: 0.22, ease: "power2.out" }, s + 1.55);
-        tl.to("#brow-r", { y: -4, rotation: -6, duration: 0.22, ease: "power2.out" }, s + 1.55);
-        tl.to("#prof-head", { rotation: 3, y: 2, duration: 0.24, ease: "power2.out" }, s + 1.55);
-        movePointer(s + 1.55, 658, "#D62828", 0.34);
+        // Red wrong pronunciation — skeptical brow, "oops" O-mouth, pointer slides to Red card
+        setMouth(s + w.red, "#mouth-oops");
+        tl.to("#brow-l", { y: 2, rotation: 6, duration: 0.22, ease: "power2.out" }, s + w.red);
+        tl.to("#brow-r", { y: -4, rotation: -6, duration: 0.22, ease: "power2.out" }, s + w.red);
+        tl.to("#prof-head", { rotation: 3, y: 2, duration: 0.24, ease: "power2.out" }, s + w.red);
+        movePointer(s + w.red, 658, "#D62828", 0.34);
 
-        // 3.20s: Strikethrough hits — crisp playful "NOPE!" head shake
-        tl.to("#prof-head", { rotation: -8, duration: 0.08, ease: "power2.out" }, s + 3.20);
-        tl.to("#prof-head", { rotation: 8, duration: 0.1, ease: "power2.inOut" }, s + 3.28);
-        tl.to("#prof-head", { rotation: -5, duration: 0.1, ease: "power2.inOut" }, s + 3.38);
-        tl.to("#prof-head", { rotation: 0, duration: 0.12, ease: "power2.out" }, s + 3.48);
+        // Strikethrough hits — crisp playful "NOPE!" head shake
+        tl.to("#prof-head", { rotation: -8, duration: 0.08, ease: "power2.out" }, s + w.strike);
+        tl.to("#prof-head", { rotation: 8, duration: 0.1, ease: "power2.inOut" }, s + w.strike + 0.08);
+        tl.to("#prof-head", { rotation: -5, duration: 0.1, ease: "power2.inOut" }, s + w.strike + 0.18);
+        tl.to("#prof-head", { rotation: 0, duration: 0.12, ease: "power2.out" }, s + w.strike + 0.28);
 
-        // 3.95s: Green right pronunciation — BIG smile, proud nod, right hand pops up, pointer snaps to Green card!
-        setMouth(s + 3.95, "#mouth-big");
-        tl.to("#brow-l", { y: -6, rotation: 0, duration: 0.2, ease: "power2.out" }, s + 3.95);
-        tl.to("#brow-r", { y: -6, rotation: 0, duration: 0.2, ease: "power2.out" }, s + 3.95);
-        tl.to("#prof-head", { y: -8, rotation: -2, duration: 0.18, ease: "power2.out" }, s + 3.95);
-        tl.to("#prof-head", { y: 4, rotation: 0, duration: 0.16, ease: "power2.inOut" }, s + 4.13);
-        tl.to("#prof-head", { y: 0, rotation: 0, duration: 0.18, ease: "back.out(1.6)" }, s + 4.29);
-        tl.to("#prof-right-hand", { rotation: -14, y: -14, duration: 0.24, ease: "back.out(1.7)" }, s + 3.96);
-        movePointer(s + 3.95, 872, "#15803D", 0.34);
+        // Green right pronunciation — BIG smile, proud nod, right hand pops up, pointer snaps to Green card!
+        setMouth(s + w.green, "#mouth-big");
+        tl.to("#brow-l", { y: -6, rotation: 0, duration: 0.2, ease: "power2.out" }, s + w.green);
+        tl.to("#brow-r", { y: -6, rotation: 0, duration: 0.2, ease: "power2.out" }, s + w.green);
+        tl.to("#prof-head", { y: -8, rotation: -2, duration: 0.18, ease: "power2.out" }, s + w.green);
+        tl.to("#prof-head", { y: 4, rotation: 0, duration: 0.16, ease: "power2.inOut" }, s + w.green + 0.18);
+        tl.to("#prof-head", { y: 0, rotation: 0, duration: 0.18, ease: "back.out(1.6)" }, s + w.green + 0.34);
+        tl.to("#prof-right-hand", { rotation: -14, y: -14, duration: 0.24, ease: "back.out(1.7)" }, s + w.green + 0.01);
+        movePointer(s + w.green, 872, "#15803D", 0.34);
 
-        // 5.80s: Translation + teacher tip — warm smile, pointer drops gently to Translation pill
-        setMouth(s + 5.80, "#mouth-smile");
-        tl.to("#prof-right-hand", { rotation: -6, y: -6, duration: 0.24, ease: "power2.out" }, s + 5.80);
-        tl.to("#prof-head", { rotation: 4, duration: 0.26, ease: "power2.out" }, s + 5.80);
-        movePointer(s + 5.80, 1028, "#FFE066", 0.32);
+        // Translation + teacher tip — warm smile, pointer drops gently to Translation pill
+        setMouth(s + w.tip, "#mouth-smile");
+        tl.to("#prof-right-hand", { rotation: -6, y: -6, duration: 0.24, ease: "power2.out" }, s + w.tip);
+        tl.to("#prof-head", { rotation: 4, duration: 0.26, ease: "power2.out" }, s + w.tip);
+        movePointer(s + w.tip, 1028, "#FFE066", 0.32);
 
         // Slight settle before exit
-        tl.to("#prof-head", { rotation: 0, y: 0, duration: 0.2, ease: "power2.out" }, s + 8.35);
+        tl.to("#prof-head", { rotation: 0, y: 0, duration: 0.2, ease: "power2.out" }, s + w.settle);
       });
 
-      // CTA (47.0 - 50.0s): huge smile, energetic bounce pointing up at the CTA button, HARD cut at 50.0s!
-      setMouth(47.0, "#mouth-big");
-      tl.to("#brow-l", { y: -7, rotation: 0, duration: 0.22, ease: "power2.out" }, 47.0);
-      tl.to("#brow-r", { y: -7, rotation: 0, duration: 0.22, ease: "power2.out" }, 47.0);
-      tl.to("#prof-head", { rotation: -4, y: -6, duration: 0.22, ease: "back.out(1.7)" }, 47.04);
-      tl.to("#prof-head", { rotation: 3, y: 0, duration: 0.26, ease: "power2.out" }, 48.55);
-      tl.to("#prof-right-hand", { rotation: -18, y: -18, duration: 0.26, ease: "back.out(1.8)" }, 47.08);
-      tl.to("#prof-right-hand", { rotation: -6, y: -6, duration: 0.22, ease: "power2.inOut" }, 48.55);
-      tl.to("#prof-right-hand", { rotation: -16, y: -16, duration: 0.22, ease: "back.out(1.6)" }, 48.85);
-      movePointer(47.02, 620, "#FFE066", 0.32);
-      movePointer(48.55, 830, "#15803D", 0.28);
+      // CTA (54.04 - 59.32s): huge smile, energetic bounce pointing up at the CTA button, HARD cut at 59.32s!
+      setMouth(54.04, "#mouth-big");
+      tl.to("#brow-l", { y: -7, rotation: 0, duration: 0.22, ease: "power2.out" }, 54.04);
+      tl.to("#brow-r", { y: -7, rotation: 0, duration: 0.22, ease: "power2.out" }, 54.04);
+      tl.to("#prof-head", { rotation: -4, y: -6, duration: 0.22, ease: "back.out(1.7)" }, 54.08);
+      tl.to("#prof-head", { rotation: 3, y: 0, duration: 0.26, ease: "power2.out" }, 56.469);
+      tl.to("#prof-right-hand", { rotation: -18, y: -18, duration: 0.26, ease: "back.out(1.8)" }, 54.12);
+      tl.to("#prof-right-hand", { rotation: -6, y: -6, duration: 0.22, ease: "power2.inOut" }, 56.469);
+      tl.to("#prof-right-hand", { rotation: -16, y: -16, duration: 0.22, ease: "back.out(1.6)" }, 56.997);
+      movePointer(54.06, 620, "#FFE066", 0.32);
+      movePointer(56.469, 830, "#15803D", 0.28);
 
       window.__timelines["main"] = tl;
       tl.seek(0);

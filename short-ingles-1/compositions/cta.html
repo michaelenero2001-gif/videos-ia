@@ -130,7 +130,7 @@
   </style>
 
   <div id="root" data-composition-id="cta" data-width="1080" data-height="1920">
-    <div id="cta-clip" class="clip" data-start="0" data-duration="3.0" data-track-index="0">
+    <div id="cta-clip" class="clip" data-start="0" data-duration="5.28" data-track-index="0">
       <div class="cta-wrap">
         <div id="cta-badge" class="cta-badge">DESAFIO • 5/5</div>
 
@@ -168,17 +168,16 @@
     tl.fromTo("#cta-card", { scale: 0.9, y: 24, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.28, ease: "back.out(1.4)" }, 0.04);
     tl.fromTo("#cta-action", { scale: 0.78, rotation: -3, opacity: 0 }, { scale: 1, rotation: -1.5, opacity: 1, duration: 0.26, ease: "back.out(1.8)" }, 0.28);
 
-    // Faster stagger so all 5 score pills hold > 2.2s before abrupt 50.0s cut
     [1, 2, 3, 4, 5].forEach((n, idx) => {
       tl.fromTo(`#cs-${n}`, { scale: 0.65, y: 18, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.2, ease: "back.out(1.7)" }, 0.36 + idx * 0.07);
     });
 
-    tl.fromTo("#cta-bubble", { scale: 0.82, opacity: 0, transformOrigin: "left center" }, { scale: 1, opacity: 1, duration: 0.24, ease: "back.out(1.6)" }, 0.38);
+    tl.fromTo("#cta-bubble", { scale: 0.82, opacity: 0, transformOrigin: "left center" }, { scale: 1, opacity: 1, duration: 0.24, ease: "back.out(1.6)" }, 0.42);
 
-    tl.to("#cta-action", { scale: 1.07, rotation: 1.5, duration: 0.14, ease: "power2.out" }, 1.6);
-    tl.to("#cta-action", { scale: 1, rotation: -1.5, duration: 0.18, ease: "back.out(1.6)" }, 1.74);
+    tl.to("#cta-action", { scale: 1.07, rotation: 1.5, duration: 0.14, ease: "power2.out" }, 2.534);
+    tl.to("#cta-action", { scale: 1, rotation: -1.5, duration: 0.18, ease: "back.out(1.6)" }, 2.674);
 
-    // NO EXIT TWEEN — abrupt hard cut at 50.0s!
+    // NO EXIT TWEEN — abrupt hard cut at 59.32s!
     window.__timelines["cta"] = tl;
   </script>
 </template>
