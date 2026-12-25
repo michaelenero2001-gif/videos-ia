@@ -1,0 +1,184 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .cta-wrap {
+      position: absolute;
+      left: 112px;
+      top: 294px;
+      width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .cta-badge {
+      display: inline-flex;
+      align-self: flex-start;
+      background: #15803D;
+      color: #FFFFFF;
+      border: 4px solid #141821;
+      border-radius: 18px;
+      box-shadow: 0 7px 0 #141821;
+      padding: 12px 26px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 29px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .cta-card {
+      background: #FFFFFF;
+      border: 6px solid #141821;
+      border-radius: 30px;
+      box-shadow: 0 13px 0 #141821;
+      padding: 40px 38px 40px;
+    }
+
+    .cta-q {
+      font-family: 'Archivo Black', sans-serif;
+      font-size: 72px;
+      line-height: 1.07;
+      color: #141821;
+      letter-spacing: -0.02em;
+    }
+
+    .cta-action {
+      margin-top: 26px;
+      display: inline-block;
+      background: #FFE066;
+      color: #141821;
+      border: 5px solid #141821;
+      border-radius: 22px;
+      box-shadow: 0 9px 0 #141821;
+      padding: 14px 30px 18px;
+      font-family: 'Archivo Black', sans-serif;
+      font-size: 54px;
+      line-height: 1.08;
+    }
+
+    .cta-grid {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .cta-score {
+      flex: 1;
+      background: #FFFFFF;
+      border: 5px solid #141821;
+      border-radius: 20px;
+      box-shadow: 0 7px 0 #141821;
+      padding: 18px 6px;
+      text-align: center;
+      font-family: 'Archivo Black', sans-serif;
+      font-size: 46px;
+      color: #141821;
+    }
+
+    .cta-score-highlight {
+      background: #E3F9EC;
+      border-color: #15803D;
+      color: #0B4A23;
+      box-shadow: 0 7px 0 #14532D;
+    }
+
+    .cta-bubble {
+      position: absolute;
+      left: 420px;
+      top: 1110px;
+      width: 452px;
+      background: #FFE066;
+      border: 5px solid #141821;
+      border-radius: 26px;
+      box-shadow: 0 8px 0 #141821;
+      padding: 20px 26px;
+      font-size: 34px;
+      font-weight: 900;
+      line-height: 1.18;
+      color: #141821;
+    }
+
+    .cta-bubble::before {
+      content: '';
+      position: absolute;
+      left: -24px;
+      top: 52px;
+      width: 0;
+      height: 0;
+      border-top: 15px solid transparent;
+      border-bottom: 15px solid transparent;
+      border-right: 24px solid #141821;
+    }
+
+    .cta-bubble::after {
+      content: '';
+      position: absolute;
+      left: -16px;
+      top: 56px;
+      width: 0;
+      height: 0;
+      border-top: 11px solid transparent;
+      border-bottom: 11px solid transparent;
+      border-right: 18px solid #FFE066;
+    }
+  </style>
+
+  <div id="root" data-composition-id="cta" data-width="1080" data-height="1920">
+    <div id="cta-clip" class="clip" data-start="0" data-duration="3.0" data-track-index="0">
+      <div class="cta-wrap">
+        <div id="cta-badge" class="cta-badge">DESAFIO • 5/5</div>
+
+        <div id="cta-card" class="cta-card">
+          <div id="cta-q" class="cta-q">
+            Quantas você<br />acertou?
+          </div>
+          <div id="cta-action" class="cta-action">
+            Comenta o número!
+          </div>
+        </div>
+
+        <div id="cta-grid" class="cta-grid">
+          <div id="cs-1" class="cta-score">1</div>
+          <div id="cs-2" class="cta-score">2</div>
+          <div id="cs-3" class="cta-score">3</div>
+          <div id="cs-4" class="cta-score">4</div>
+          <div id="cs-5" class="cta-score cta-score-highlight">5</div>
+        </div>
+      </div>
+
+      <div id="cta-bubble" class="cta-bubble">
+        Manda aqui embaixo: 0 a 5!
+        <svg width="32" height="32" viewBox="0 0 24 24" style="vertical-align: -6px; margin-left: 4px;" aria-hidden="true">
+          <path d="M12 4v14M6 12l6 6 6-6" fill="none" stroke="#141821" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#cta-badge", { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.2, ease: "power4.out" }, 0);
+    tl.fromTo("#cta-card", { scale: 0.9, y: 24, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.28, ease: "back.out(1.4)" }, 0.04);
+    tl.fromTo("#cta-action", { scale: 0.78, rotation: -3, opacity: 0 }, { scale: 1, rotation: -1.5, opacity: 1, duration: 0.26, ease: "back.out(1.8)" }, 0.28);
+
+    // Faster stagger so all 5 score pills hold > 2.2s before abrupt 50.0s cut
+    [1, 2, 3, 4, 5].forEach((n, idx) => {
+      tl.fromTo(`#cs-${n}`, { scale: 0.65, y: 18, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.2, ease: "back.out(1.7)" }, 0.36 + idx * 0.07);
+    });
+
+    tl.fromTo("#cta-bubble", { scale: 0.82, opacity: 0, transformOrigin: "left center" }, { scale: 1, opacity: 1, duration: 0.24, ease: "back.out(1.6)" }, 0.38);
+
+    tl.to("#cta-action", { scale: 1.07, rotation: 1.5, duration: 0.14, ease: "power2.out" }, 1.6);
+    tl.to("#cta-action", { scale: 1, rotation: -1.5, duration: 0.18, ease: "back.out(1.6)" }, 1.74);
+
+    // NO EXIT TWEEN — abrupt hard cut at 50.0s!
+    window.__timelines["cta"] = tl;
+  </script>
+</template>

@@ -1,0 +1,235 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .hook-wrap {
+      position: absolute;
+      left: 112px;
+      top: 294px;
+      width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .hook-kicker {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      background: #1D4ED8;
+      color: #FFFFFF;
+      border: 4px solid #141821;
+      box-shadow: 0 7px 0 #141821;
+      border-radius: 18px;
+      padding: 12px 26px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 29px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .hook-card {
+      position: relative;
+      background: #FFFFFF;
+      border: 6px solid #141821;
+      border-radius: 28px;
+      box-shadow: 0 13px 0 #141821;
+      padding: 40px 36px 40px;
+    }
+
+    .hook-title {
+      font-family: 'Archivo Black', sans-serif;
+      font-size: 68px;
+      line-height: 1.1;
+      color: #141821;
+      letter-spacing: -0.025em;
+    }
+
+    .hook-line {
+      display: block;
+    }
+
+    .hook-line-top {
+      font-size: 56px;
+      line-height: 1.18;
+      white-space: nowrap;
+    }
+
+    .hook-num {
+      display: inline-block;
+      background: #FFE066;
+      color: #141821;
+      border: 4px solid #141821;
+      border-radius: 14px;
+      padding: 0 14px 4px;
+      margin-right: 10px;
+      box-shadow: 0 5px 0 #141821;
+      line-height: 1.05;
+    }
+
+    .hook-pct {
+      position: relative;
+      display: inline-block;
+      color: #C1121F;
+      isolation: isolate;
+    }
+
+    .hook-pct-bg {
+      position: absolute;
+      left: -8px;
+      right: -8px;
+      bottom: 4px;
+      height: 26px;
+      background: #FFE066;
+      border-radius: 8px;
+      z-index: 0;
+      transform-origin: left center;
+    }
+
+    .hook-pct-txt {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hook-wrong-pill {
+      display: inline-block;
+      background: #D62828;
+      color: #FFFFFF;
+      border: 5px solid #141821;
+      border-radius: 18px;
+      padding: 2px 24px 8px;
+      box-shadow: 0 8px 0 #141821;
+      line-height: 1.06;
+      margin-top: 8px;
+    }
+
+    .hook-sub-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .hook-chip {
+      background: #E3F9EC;
+      color: #0B4A23;
+      border: 4px solid #15803D;
+      border-radius: 18px;
+      box-shadow: 0 6px 0 #14532D;
+      padding: 12px 24px;
+      font-size: 31px;
+      font-weight: 800;
+    }
+
+    .hook-chip-red {
+      background: #FFE8E6;
+      color: #9E111A;
+      border: 4px solid #D62828;
+      border-radius: 18px;
+      box-shadow: 0 6px 0 #9E111A;
+      padding: 12px 24px;
+      font-size: 31px;
+      font-weight: 800;
+    }
+
+    .hook-bubble {
+      position: absolute;
+      left: 420px;
+      top: 1110px;
+      width: 452px;
+      background: #FFFFFF;
+      border: 5px solid #141821;
+      border-radius: 26px;
+      box-shadow: 0 8px 0 #141821;
+      padding: 20px 26px;
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #141821;
+    }
+
+    .hook-bubble::before {
+      content: '';
+      position: absolute;
+      left: -24px;
+      top: 56px;
+      width: 0;
+      height: 0;
+      border-top: 15px solid transparent;
+      border-bottom: 15px solid transparent;
+      border-right: 24px solid #141821;
+    }
+
+    .hook-bubble::after {
+      content: '';
+      position: absolute;
+      left: -16px;
+      top: 60px;
+      width: 0;
+      height: 0;
+      border-top: 11px solid transparent;
+      border-bottom: 11px solid transparent;
+      border-right: 18px solid #FFFFFF;
+    }
+  </style>
+
+  <div id="root" data-composition-id="hook" data-width="1080" data-height="1920">
+    <div id="hook-clip" class="clip" data-start="0" data-duration="3.0" data-track-index="0">
+      <div class="hook-wrap">
+        <div id="hook-kicker" class="hook-kicker">
+          <span>AULA RÁPIDA • INGLÊS</span>
+        </div>
+
+        <div id="hook-card" class="hook-card">
+          <div class="hook-title">
+            <span id="hook-l1" class="hook-line hook-line-top">
+              <span class="hook-num">5</span>palavras em inglês
+            </span>
+            <span id="hook-l2" class="hook-line" style="margin-top: 14px;">
+              que <span class="hook-pct"><span id="hook-pct-bg" class="hook-pct-bg"></span><span class="hook-pct-txt">99%</span></span> dos
+            </span>
+            <span id="hook-l3" class="hook-line" style="margin-top: 6px;">
+              brasileiros falam
+            </span>
+            <span id="hook-l4" class="hook-line" style="margin-top: 6px;">
+              <span id="hook-wrong" class="hook-wrong-pill">errado!</span>
+            </span>
+          </div>
+        </div>
+
+        <div id="hook-sub-row" class="hook-sub-row">
+          <div id="hook-chip-bad" class="hook-chip-red">✕ Como você fala</div>
+          <div id="hook-chip-good" class="hook-chip">✓ Como é</div>
+        </div>
+      </div>
+
+      <div id="hook-bubble" class="hook-bubble">
+        Anota no caderno! Quantas você acerta?
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#hook-card", { scale: 1.03, opacity: 1 }, { scale: 1, opacity: 1, duration: 0.28, ease: "power4.out" }, 0);
+    tl.fromTo("#hook-kicker", { x: -18, opacity: 1 }, { x: 0, opacity: 1, duration: 0.22, ease: "power4.out" }, 0);
+    tl.fromTo("#hook-pct-bg", { scaleX: 0 }, { scaleX: 1, duration: 0.26, ease: "power3.out" }, 0.18);
+    tl.fromTo("#hook-wrong", { scale: 0.86, rotation: -3 }, { scale: 1, rotation: -2, duration: 0.34, ease: "back.out(1.9)" }, 0.24);
+    tl.fromTo("#hook-chip-bad", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.24, ease: "power4.out" }, 0.55);
+    tl.fromTo("#hook-chip-good", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.24, ease: "power4.out" }, 0.72);
+    tl.fromTo("#hook-bubble", { scale: 0.82, y: 12, opacity: 0, transformOrigin: "left center" }, { scale: 1, y: 0, opacity: 1, duration: 0.3, ease: "back.out(1.5)" }, 0.38);
+
+    tl.to("#hook-wrong", { rotation: 2.5, scale: 1.07, duration: 0.14, ease: "power2.out" }, 1.55);
+    tl.to("#hook-wrong", { rotation: -2, scale: 1, duration: 0.2, ease: "back.out(1.6)" }, 1.69);
+
+    tl.to(".hook-wrap", { x: -64, opacity: 0, duration: 0.22, ease: "power3.in" }, 2.74);
+    tl.to("#hook-bubble", { scale: 0.88, opacity: 0, duration: 0.18, ease: "power3.in" }, 2.78);
+
+    window.__timelines["hook"] = tl;
+  </script>
+</template>

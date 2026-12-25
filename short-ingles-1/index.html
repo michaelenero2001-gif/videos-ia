@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="pt-BR" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --paper: #FAF8F2;
+        --ink: #141821;
+        --grid-minor: rgba(65, 118, 178, 0.14);
+        --grid-major: rgba(65, 118, 178, 0.25);
+        --margin-red: rgba(217, 68, 54, 0.36);
+        --red: #D62828;
+        --green: #15803D;
+        --yellow: #FFE066;
+        --blue: #1D4ED8;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--paper);
+      }
+
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        font-family: 'Poppins', sans-serif;
+      }
+
+      /* Full-bleed graph-paper notebook sheet (child element so root fill is never dropped) */
+      #paper-bg {
+        position: absolute;
+        inset: 0;
+        background-color: #FAF8F2;
+        background-image:
+          linear-gradient(to right, rgba(65, 118, 178, 0.23) 2px, transparent 2px),
+          linear-gradient(to bottom, rgba(65, 118, 178, 0.23) 2px, transparent 2px),
+          linear-gradient(to right, rgba(65, 118, 178, 0.13) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(65, 118, 178, 0.13) 1px, transparent 1px);
+        background-size: 192px 192px, 192px 192px, 48px 48px, 48px 48px;
+        z-index: 0;
+      }
+
+      /* Subtle paper vignette edge so the sheet feels crisp and modern */
+      #paper-frame {
+        position: absolute;
+        inset: 0;
+        box-shadow: inset 0 0 110px rgba(20, 24, 33, 0.06);
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      /* Iconic red vertical notebook margin line */
+      #margin-line {
+        position: absolute;
+        left: 68px;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: rgba(217, 68, 54, 0.34);
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      /* Subtle left spiral notebook binding holes & rings */
+      #notebook-binding {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 56px;
+        height: 1920px;
+        z-index: 3;
+        pointer-events: none;
+      }
+
+      /* Subtle horizontal wooden/ink desk edge framing the teacher above Shorts UI */
+      #desk-strip {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 1506px;
+        height: 14px;
+        background: #141821;
+        z-index: 22;
+        pointer-events: none;
+      }
+
+      #desk-surface {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 1520px;
+        bottom: 0;
+        background: #EFE9D8;
+        background-image: linear-gradient(to bottom, rgba(20, 24, 33, 0.06), rgba(20, 24, 33, 0.01) 42px, transparent 100%);
+        z-index: 21;
+        pointer-events: none;
+      }
+
+      /* Subtle floating top-right notebook tape stamp (strictly decorative) */
+      #page-tag {
+        position: absolute;
+        left: 720px;
+        top: 138px;
+        transform: rotate(3deg);
+        background: #FFE066;
+        border: 3px solid #141821;
+        box-shadow: 0 4px 0 rgba(20, 24, 33, 0.25);
+        border-radius: 8px;
+        padding: 4px 16px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 20px;
+        font-weight: 700;
+        color: #141821;
+        letter-spacing: 0.06em;
+        z-index: 4;
+        pointer-events: none;
+      }
+
+      /* Active-line sliding pointer dot & arrow on the left margin gutter (x: 68..112) */
+      #pointer-rail {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 114px;
+        height: 1506px;
+        z-index: 19;
+        pointer-events: none;
+      }
+
+      #pointer-shaft {
+        position: absolute;
+        left: 87px;
+        top: 410px;
+        width: 10px;
+        height: 970px;
+        background: #D9A462;
+        border: 3px solid #141821;
+        border-radius: 6px;
+        transform-origin: bottom center;
+      }
+
+      #pointer-tip {
+        position: absolute;
+        left: 70px;
+        top: 390px;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: #FFE066;
+        border: 4px solid #141821;
+        box-shadow: 0 4px 0 #141821;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #pointer-tip-arrow {
+        width: 0;
+        height: 0;
+        border-top: 9px solid transparent;
+        border-bottom: 9px solid transparent;
+        border-left: 14px solid #141821;
+        margin-left: 4px;
+      }
+
+      /* Persistent animated teacher illustration (waist-up bust in lower-left safe zone) */
+      #teacher-layer {
+        position: absolute;
+        left: 74px;
+        top: 1180px;
+        width: 344px;
+        height: 332px;
+        z-index: 20;
+        pointer-events: none;
+      }
+
+      /* Sub-composition host container */
+      .scene-host {
+        position: absolute;
+        inset: 0;
+        z-index: 12;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="50"
+      data-width="1080"
+      data-height="1920"
+      data-fps="60"
+    >
+      <!-- Full-bleed graph-paper notebook background -->
+      <div id="paper-bg" data-layout-ignore></div>
+      <div id="paper-frame" data-layout-ignore></div>
+      <div id="margin-line" data-layout-ignore></div>
+      <div id="page-tag" data-layout-ignore>ENGLISH NOTES</div>
+
+      <!-- Subtle spiral binding rings along far left edge -->
+      <svg id="notebook-binding" viewBox="0 0 56 1920" data-layout-ignore aria-hidden="true">
+        <g id="spiral-rings"></g>
+      </svg>
+
+      <!-- Sliding classroom pointer along the left margin gutter -->
+      <div id="pointer-rail" data-layout-ignore>
+        <div id="pointer-shaft"></div>
+        <div id="pointer-tip">
+          <div id="pointer-tip-arrow"></div>
+        </div>
+      </div>
+
+      <!-- Scenes (back to back on lane 1) -->
+      <div
+        id="hook"
+        class="scene-host"
+        data-composition-id="hook"
+        data-composition-src="compositions/hook.html"
+        data-start="0"
+        data-duration="3.0"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <div
+        id="word-1"
+        class="scene-host"
+        data-composition-id="word-1"
+        data-composition-src="compositions/word-1.html"
+        data-start="3.0"
+        data-duration="8.8"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <div
+        id="word-2"
+        class="scene-host"
+        data-composition-id="word-2"
+        data-composition-src="compositions/word-2.html"
+        data-start="11.8"
+        data-duration="8.8"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <div
+        id="word-3"
+        class="scene-host"
+        data-composition-id="word-3"
+        data-composition-src="compositions/word-3.html"
+        data-start="20.6"
+        data-duration="8.8"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <div
+        id="word-4"
+        class="scene-host"
+        data-composition-id="word-4"
+        data-composition-src="compositions/word-4.html"
+        data-start="29.4"
+        data-duration="8.8"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <div
+        id="word-5"
+        class="scene-host"
+        data-composition-id="word-5"
+        data-composition-src="compositions/word-5.html"
+        data-start="38.2"
+        data-duration="8.8"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <div
+        id="cta"
+        class="scene-host"
+        data-composition-id="cta"
+        data-composition-src="compositions/cta.html"
+        data-start="47.0"
+        data-duration="3.0"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <!-- Persistent animated teacher character ("Prof. Max") -->
+      <div id="teacher-layer" data-layout-ignore>
+        <svg id="teacher-svg" viewBox="0 0 344 332" width="344" height="332" aria-hidden="true">
+          <!-- Warm circular backdrop badge behind teacher -->
+          <circle cx="176" cy="186" r="134" fill="#DBEAFE" stroke="#141821" stroke-width="6" />
+          <circle cx="176" cy="186" r="118" fill="none" stroke="#93C5FD" stroke-width="4" stroke-dasharray="10 10" />
+
+          <!-- Subtle clip inside teacher badge lower curve handled by desk strip -->
+          <g id="prof-body">
+            <!-- Shoulders / Navy cardigan sweater over crisp white shirt -->
+            <path
+              d="M 74 332 C 74 264 114 236 176 236 C 238 236 278 264 278 332 Z"
+              fill="#1E3A8A"
+              stroke="#141821"
+              stroke-width="6"
+              stroke-linejoin="round"
+            />
+            <!-- White shirt V-collar -->
+            <path
+              d="M 142 238 L 176 300 L 210 238 Z"
+              fill="#FFFFFF"
+              stroke="#141821"
+              stroke-width="5"
+              stroke-linejoin="round"
+            />
+            <!-- Crisp red teacher tie -->
+            <path
+              d="M 167 254 L 185 254 L 190 296 L 176 318 L 162 296 Z"
+              fill="#D62828"
+              stroke="#141821"
+              stroke-width="4.5"
+              stroke-linejoin="round"
+            />
+            <rect x="165" y="246" width="22" height="12" rx="4" fill="#B91C1C" stroke="#141821" stroke-width="4" />
+
+            <!-- Animated left arm holding the vertical wooden pointer stick -->
+            <g id="prof-left-arm" transform-origin="96 266">
+              <path
+                d="M 96 258 C 58 258 34 236 24 198"
+                fill="none"
+                stroke="#1E3A8A"
+                stroke-width="34"
+                stroke-linecap="round"
+              />
+              <path
+                d="M 96 258 C 58 258 34 236 24 198"
+                fill="none"
+                stroke="#141821"
+                stroke-width="6"
+                stroke-linecap="round"
+                opacity="0.22"
+              />
+              <!-- Hand gripping the pointer rail -->
+              <circle cx="22" cy="196" r="19" fill="#E8B892" stroke="#141821" stroke-width="5.5" />
+              <path d="M 11 190 C 17 183 28 183 33 190" fill="none" stroke="#141821" stroke-width="4" stroke-linecap="round" />
+            </g>
+
+            <!-- Expressive right hand (gestures on hook, green & CTA) -->
+            <g id="prof-right-hand" transform-origin="262 272">
+              <path
+                d="M 254 274 C 282 266 296 248 294 224"
+                fill="none"
+                stroke="#1E3A8A"
+                stroke-width="28"
+                stroke-linecap="round"
+              />
+              <circle cx="294" cy="218" r="18" fill="#E8B892" stroke="#141821" stroke-width="5" />
+              <!-- Index finger pointing slightly up -->
+              <path d="M 294 202 L 294 184" stroke="#E8B892" stroke-width="11" stroke-linecap="round" />
+              <path d="M 294 202 L 294 184" stroke="#141821" stroke-width="4" stroke-linecap="round" opacity="0.9" />
+            </g>
+
+            <!-- Neck -->
+            <rect x="156" y="210" width="40" height="36" rx="14" fill="#DDA67F" stroke="#141821" stroke-width="5.5" />
+
+            <!-- Head group (tilts, nods, shakes) -->
+            <g id="prof-head" transform-origin="176 218">
+              <!-- Pencil tucked neatly behind ear -->
+              <g transform="translate(228, 128) rotate(-26)">
+                <rect x="0" y="0" width="52" height="12" rx="3" fill="#FFE066" stroke="#141821" stroke-width="4" />
+                <polygon points="52,0 65,6 52,12" fill="#F2CFA8" stroke="#141821" stroke-width="3.5" stroke-linejoin="round" />
+                <polygon points="60,4 65,6 60,8" fill="#141821" />
+                <rect x="-8" y="0" width="10" height="12" rx="2" fill="#F87171" stroke="#141821" stroke-width="3.5" />
+              </g>
+
+              <!-- Ears -->
+              <circle cx="114" cy="160" r="18" fill="#DDA67F" stroke="#141821" stroke-width="5.5" />
+              <circle cx="238" cy="160" r="18" fill="#DDA67F" stroke="#141821" stroke-width="5.5" />
+
+              <!-- Head face -->
+              <rect x="116" y="88" width="120" height="136" rx="56" fill="#E8B892" stroke="#141821" stroke-width="6" />
+
+              <!-- Cheek warmth -->
+              <ellipse cx="142" cy="176" rx="12" ry="7" fill="#F59E9E" opacity="0.48" />
+              <ellipse cx="210" cy="176" rx="12" ry="7" fill="#F59E9E" opacity="0.48" />
+
+              <!-- Stylish warm-brown teacher hair -->
+              <path
+                d="M 113 144 C 106 94 134 58 182 60 C 218 62 246 84 240 144 C 232 114 216 96 196 96 C 176 96 154 106 138 118 C 126 126 120 135 113 144 Z"
+                fill="#4A2E1E"
+                stroke="#141821"
+                stroke-width="6"
+                stroke-linejoin="round"
+              />
+              <!-- Hair highlight swoop -->
+              <path d="M 148 78 Q 176 68 206 78" fill="none" stroke="#7A4F35" stroke-width="6" stroke-linecap="round" opacity="0.7" />
+
+              <!-- Eyebrows (independently animatable for skeptical vs happy expressions) -->
+              <path id="brow-l" d="M 136 128 Q 150 120 164 126" fill="none" stroke="#3B2314" stroke-width="6.5" stroke-linecap="round" />
+              <path id="brow-r" d="M 188 126 Q 202 120 216 128" fill="none" stroke="#3B2314" stroke-width="6.5" stroke-linecap="round" />
+
+              <!-- Glasses frames -->
+              <rect x="131" y="136" width="38" height="32" rx="10" fill="rgba(255,255,255,0.45)" stroke="#141821" stroke-width="5.5" />
+              <rect x="183" y="136" width="38" height="32" rx="10" fill="rgba(255,255,255,0.45)" stroke="#141821" stroke-width="5.5" />
+              <line x1="169" y1="150" x2="183" y2="150" stroke="#141821" stroke-width="5.5" />
+
+              <!-- Eyes (with blink scaleY) -->
+              <g id="prof-eyes">
+                <g id="eye-l" transform-origin="150 152">
+                  <circle cx="150" cy="152" r="6.5" fill="#141821" />
+                  <circle cx="152.5" cy="149.5" r="2.4" fill="#FFFFFF" />
+                </g>
+                <g id="eye-r" transform-origin="202 152">
+                  <circle cx="202" cy="152" r="6.5" fill="#141821" />
+                  <circle cx="204.5" cy="149.5" r="2.4" fill="#FFFFFF" />
+                </g>
+              </g>
+
+              <!-- Simple friendly nose -->
+              <path d="M 176 158 L 172 174 L 180 175" fill="none" stroke="#B67E56" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- Mouth states (crossfaded cleanly via autoAlpha on nested groups) -->
+              <g id="mouth-smile" style="opacity: 0; visibility: hidden;">
+                <path d="M 155 190 Q 176 208 197 190" fill="none" stroke="#141821" stroke-width="6" stroke-linecap="round" />
+              </g>
+              <g id="mouth-big">
+                <path d="M 150 186 Q 176 220 202 186 Z" fill="#9E111A" stroke="#141821" stroke-width="5" stroke-linejoin="round" />
+                <path d="M 158 189 L 194 189" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" />
+              </g>
+              <g id="mouth-oops" style="opacity: 0; visibility: hidden;">
+                <ellipse cx="176" cy="195" rx="11" ry="13" fill="#9E111A" stroke="#141821" stroke-width="5" />
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <div id="desk-strip" data-layout-ignore></div>
+      <div id="desk-surface" data-layout-ignore></div>
+
+      <!-- SFX Audio Lanes (bundled real SFX from media-use) -->
+      <!-- Lane 3: primary transitions, hook, word reveals, red buzzer, CTA -->
+      <audio id="sfx-hook-hit" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="0.02" data-duration="0.82" data-fade-out="0.2" data-volume="0.55" data-track-index="3"></audio>
+      <audio id="sfx-hook-pop" class="clip" src="assets/sfx/pop.mp3" data-start="0.56" data-duration="0.45" data-volume="0.45" data-track-index="4"></audio>
+      <audio id="sfx-w1-in" class="clip" src="assets/sfx/whoosh.mp3" data-start="2.98" data-duration="0.52" data-volume="0.42" data-track-index="3"></audio>
+
+      <!-- Word 1 (3.0 - 11.8s) -->
+      <audio id="sfx-w1-red" class="clip" src="assets/sfx/pop.mp3" data-start="4.56" data-duration="0.45" data-volume="0.48" data-track-index="3"></audio>
+      <audio id="sfx-w1-err" class="clip" src="assets/sfx/error.mp3" data-start="6.22" data-duration="0.68" data-fade-out="0.16" data-volume="0.42" data-track-index="3"></audio>
+      <audio id="sfx-w1-ok" class="clip" src="assets/sfx/ping.mp3" data-start="6.97" data-duration="0.85" data-fade-out="0.2" data-volume="0.5" data-track-index="4"></audio>
+      <audio id="sfx-w1-tip" class="clip" src="assets/sfx/click-soft.mp3" data-start="8.82" data-duration="0.34" data-volume="0.45" data-track-index="3"></audio>
+      <audio id="sfx-w1-out" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="11.52" data-duration="0.5" data-volume="0.4" data-track-index="3"></audio>
+
+      <!-- Word 2 (11.8 - 20.6s) -->
+      <audio id="sfx-w2-red" class="clip" src="assets/sfx/pop.mp3" data-start="13.36" data-duration="0.45" data-volume="0.48" data-track-index="3"></audio>
+      <audio id="sfx-w2-err" class="clip" src="assets/sfx/error.mp3" data-start="15.02" data-duration="0.68" data-fade-out="0.16" data-volume="0.42" data-track-index="3"></audio>
+      <audio id="sfx-w2-ok" class="clip" src="assets/sfx/chime.mp3" data-start="15.77" data-duration="1.1" data-fade-out="0.25" data-volume="0.52" data-track-index="4"></audio>
+      <audio id="sfx-w2-tip" class="clip" src="assets/sfx/click-soft.mp3" data-start="17.62" data-duration="0.34" data-volume="0.45" data-track-index="3"></audio>
+      <audio id="sfx-w2-out" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="20.32" data-duration="0.5" data-volume="0.4" data-track-index="3"></audio>
+
+      <!-- Word 3 (20.6 - 29.4s) -->
+      <audio id="sfx-w3-red" class="clip" src="assets/sfx/pop.mp3" data-start="22.16" data-duration="0.45" data-volume="0.48" data-track-index="3"></audio>
+      <audio id="sfx-w3-err" class="clip" src="assets/sfx/error.mp3" data-start="23.82" data-duration="0.68" data-fade-out="0.16" data-volume="0.42" data-track-index="3"></audio>
+      <audio id="sfx-w3-ok" class="clip" src="assets/sfx/sparkle.mp3" data-start="24.57" data-duration="0.95" data-fade-out="0.22" data-volume="0.48" data-track-index="4"></audio>
+      <audio id="sfx-w3-tip" class="clip" src="assets/sfx/click-soft.mp3" data-start="26.42" data-duration="0.34" data-volume="0.45" data-track-index="3"></audio>
+      <audio id="sfx-w3-out" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="29.12" data-duration="0.5" data-volume="0.4" data-track-index="3"></audio>
+
+      <!-- Word 4 (29.4 - 38.2s) -->
+      <audio id="sfx-w4-red" class="clip" src="assets/sfx/pop.mp3" data-start="30.96" data-duration="0.45" data-volume="0.48" data-track-index="3"></audio>
+      <audio id="sfx-w4-err" class="clip" src="assets/sfx/error.mp3" data-start="32.62" data-duration="0.68" data-fade-out="0.16" data-volume="0.42" data-track-index="3"></audio>
+      <audio id="sfx-w4-ok" class="clip" src="assets/sfx/ping.mp3" data-start="33.37" data-duration="0.85" data-fade-out="0.2" data-volume="0.52" data-track-index="4"></audio>
+      <audio id="sfx-w4-tip" class="clip" src="assets/sfx/click-soft.mp3" data-start="35.22" data-duration="0.34" data-volume="0.45" data-track-index="3"></audio>
+      <audio id="sfx-w4-out" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="37.92" data-duration="0.5" data-volume="0.4" data-track-index="3"></audio>
+
+      <!-- Word 5 (38.2 - 47.0s) -->
+      <audio id="sfx-w5-red" class="clip" src="assets/sfx/pop.mp3" data-start="39.76" data-duration="0.45" data-volume="0.48" data-track-index="3"></audio>
+      <audio id="sfx-w5-err" class="clip" src="assets/sfx/error.mp3" data-start="41.42" data-duration="0.68" data-fade-out="0.16" data-volume="0.42" data-track-index="3"></audio>
+      <audio id="sfx-w5-ok" class="clip" src="assets/sfx/chime.mp3" data-start="42.17" data-duration="1.1" data-fade-out="0.25" data-volume="0.52" data-track-index="4"></audio>
+      <audio id="sfx-w5-tip" class="clip" src="assets/sfx/click-soft.mp3" data-start="44.02" data-duration="0.34" data-volume="0.45" data-track-index="3"></audio>
+      <audio id="sfx-w5-out" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="46.72" data-duration="0.28" data-fade-out="0.08" data-volume="0.4" data-track-index="3"></audio>
+
+      <!-- CTA (47.0 - 50.0s, abrupt cut at 50.0s!) -->
+      <audio id="sfx-cta-hit" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="47.02" data-duration="0.82" data-fade-out="0.2" data-volume="0.55" data-track-index="3"></audio>
+      <audio id="sfx-cta-notif" class="clip" src="assets/sfx/notification.mp3" data-start="47.38" data-duration="1.5" data-fade-out="0.25" data-volume="0.45" data-track-index="4"></audio>
+    </div>
+
+    <script>
+      // Deterministic spiral rings SVG generation (static decoration at init)
+      (function buildRings() {
+        const g = document.getElementById("spiral-rings");
+        const ns = "http://www.w3.org/2000/svg";
+        for (let y = 78; y < 1900; y += 96) {
+          const hole = document.createElementNS(ns, "circle");
+          hole.setAttribute("cx", "34");
+          hole.setAttribute("cy", String(y));
+          hole.setAttribute("r", "11");
+          hole.setAttribute("fill", "#D7D2C3");
+          hole.setAttribute("stroke", "#141821");
+          hole.setAttribute("stroke-width", "3");
+          g.appendChild(hole);
+
+          const ring = document.createElementNS(ns, "path");
+          ring.setAttribute("d", `M -4 ${y - 6} C 16 ${y - 16} 34 ${y - 10} 34 ${y} C 34 ${y + 10} 16 ${y + 16} -4 ${y + 6}`);
+          ring.setAttribute("fill", "none");
+          ring.setAttribute("stroke", "#475569");
+          ring.setAttribute("stroke-width", "7");
+          ring.setAttribute("stroke-linecap", "round");
+          g.appendChild(ring);
+        }
+      })();
+
+      const tl = gsap.timeline({ paused: true });
+
+      // Helpers for deterministic teacher moods (never snap instantly!)
+      function setMouth(time, which) {
+        const all = ["#mouth-smile", "#mouth-big", "#mouth-oops"];
+        all.forEach((sel) => {
+          tl.to(sel, { autoAlpha: sel === which ? 1 : 0, duration: 0.08, ease: "power1.out" }, time);
+        });
+      }
+
+      function movePointer(time, targetY, colorHex, dur) {
+        // targetY is the canvas Y center of the active card
+        const tipY = targetY - 22;
+        const shaftScale = Math.max(0.22, (1376 - targetY) / 970);
+        tl.to("#pointer-tip", { y: tipY - 390, backgroundColor: colorHex, scale: 1.18, duration: dur * 0.55, ease: "back.out(1.6)" }, time);
+        tl.to("#pointer-tip", { scale: 1, duration: dur * 0.45, ease: "power2.out" }, time + dur * 0.55);
+        tl.to("#pointer-shaft", { scaleY: shaftScale, duration: dur, ease: "expo.out" }, time);
+        tl.to("#prof-left-arm", { rotation: targetY < 500 ? -6 : targetY < 800 ? -1 : 5, duration: dur, ease: "power2.out" }, time);
+      }
+
+      // Initial state at t = 0 (Hook is immediately live!)
+      tl.set("#pointer-tip", { y: 490 - 390, backgroundColor: "#FFE066", scale: 1 }, 0);
+      tl.set("#pointer-shaft", { scaleY: (1376 - 490) / 970 }, 0);
+      tl.set("#prof-head", { rotation: 0, y: 0 }, 0);
+      tl.set("#prof-body", { y: 0 }, 0);
+      tl.set("#prof-right-hand", { rotation: 0, y: 0 }, 0);
+
+      // Periodic deterministic blinks across 0..50s (no repeat: -1)
+      for (let bt = 1.9; bt < 49.4; bt += 3.15) {
+        tl.to("#eye-l, #eye-r", { scaleY: 0.1, duration: 0.06, ease: "power2.in" }, bt);
+        tl.to("#eye-l, #eye-r", { scaleY: 1, duration: 0.08, ease: "power2.out" }, bt + 0.07);
+      }
+
+      // Gentle teacher breathing rhythm clamped cleanly under 50.0s
+      for (let br = 0; br < 47.7; br += 2.2) {
+        tl.to("#prof-body", { y: -4.5, duration: 1.1, ease: "sine.inOut" }, br);
+        tl.to("#prof-body", { y: 0, duration: 1.1, ease: "sine.inOut" }, br + 1.1);
+      }
+
+      // HOOK (0.0 - 3.0s): excited raised brows, big smile, waving right hand pointing at headline
+      tl.to("#brow-l", { y: -6, duration: 0.25, ease: "power2.out" }, 0.05);
+      tl.to("#brow-r", { y: -6, duration: 0.25, ease: "power2.out" }, 0.05);
+      tl.to("#prof-right-hand", { rotation: -12, y: -10, duration: 0.26, ease: "back.out(1.6)" }, 0.12);
+      tl.to("#prof-right-hand", { rotation: 4, y: 0, duration: 0.28, ease: "power2.out" }, 1.5);
+      tl.to("#prof-head", { rotation: -3, duration: 0.24, ease: "power2.out" }, 0.2);
+      tl.to("#prof-head", { rotation: 3, duration: 0.24, ease: "power2.out" }, 1.55);
+      movePointer(0.24, 560, "#D62828", 0.34);
+
+      // 5 WORD SCENES (each 8.8s starting at 3.0s)
+      const wordStarts = [3.0, 11.8, 20.6, 29.4, 38.2];
+      wordStarts.forEach((s) => {
+        // 0.0s: English word arrives — curious glance UP, pointer glides to English word card
+        setMouth(s, "#mouth-smile");
+        tl.to("#brow-l", { y: -3, rotation: 0, duration: 0.22, ease: "power2.out" }, s);
+        tl.to("#brow-r", { y: -3, rotation: 0, duration: 0.22, ease: "power2.out" }, s);
+        tl.to("#prof-head", { rotation: -2, y: -4, duration: 0.28, ease: "power2.out" }, s);
+        tl.to("#prof-right-hand", { rotation: 0, y: 0, duration: 0.28, ease: "power2.out" }, s);
+        movePointer(s + 0.04, 454, "#1D4ED8", 0.36);
+
+        // 1.55s: Red wrong pronunciation — skeptical brow, "oops" O-mouth, pointer slides to Red card
+        setMouth(s + 1.55, "#mouth-oops");
+        tl.to("#brow-l", { y: 2, rotation: 6, duration: 0.22, ease: "power2.out" }, s + 1.55);
+        tl.to("#brow-r", { y: -4, rotation: -6, duration: 0.22, ease: "power2.out" }, s + 1.55);
+        tl.to("#prof-head", { rotation: 3, y: 2, duration: 0.24, ease: "power2.out" }, s + 1.55);
+        movePointer(s + 1.55, 658, "#D62828", 0.34);
+
+        // 3.20s: Strikethrough hits — crisp playful "NOPE!" head shake
+        tl.to("#prof-head", { rotation: -8, duration: 0.08, ease: "power2.out" }, s + 3.20);
+        tl.to("#prof-head", { rotation: 8, duration: 0.1, ease: "power2.inOut" }, s + 3.28);
+        tl.to("#prof-head", { rotation: -5, duration: 0.1, ease: "power2.inOut" }, s + 3.38);
+        tl.to("#prof-head", { rotation: 0, duration: 0.12, ease: "power2.out" }, s + 3.48);
+
+        // 3.95s: Green right pronunciation — BIG smile, proud nod, right hand pops up, pointer snaps to Green card!
+        setMouth(s + 3.95, "#mouth-big");
+        tl.to("#brow-l", { y: -6, rotation: 0, duration: 0.2, ease: "power2.out" }, s + 3.95);
+        tl.to("#brow-r", { y: -6, rotation: 0, duration: 0.2, ease: "power2.out" }, s + 3.95);
+        tl.to("#prof-head", { y: -8, rotation: -2, duration: 0.18, ease: "power2.out" }, s + 3.95);
+        tl.to("#prof-head", { y: 4, rotation: 0, duration: 0.16, ease: "power2.inOut" }, s + 4.13);
+        tl.to("#prof-head", { y: 0, rotation: 0, duration: 0.18, ease: "back.out(1.6)" }, s + 4.29);
+        tl.to("#prof-right-hand", { rotation: -14, y: -14, duration: 0.24, ease: "back.out(1.7)" }, s + 3.96);
+        movePointer(s + 3.95, 872, "#15803D", 0.34);
+
+        // 5.80s: Translation + teacher tip — warm smile, pointer drops gently to Translation pill
+        setMouth(s + 5.80, "#mouth-smile");
+        tl.to("#prof-right-hand", { rotation: -6, y: -6, duration: 0.24, ease: "power2.out" }, s + 5.80);
+        tl.to("#prof-head", { rotation: 4, duration: 0.26, ease: "power2.out" }, s + 5.80);
+        movePointer(s + 5.80, 1028, "#FFE066", 0.32);
+
+        // Slight settle before exit
+        tl.to("#prof-head", { rotation: 0, y: 0, duration: 0.2, ease: "power2.out" }, s + 8.35);
+      });
+
+      // CTA (47.0 - 50.0s): huge smile, energetic bounce pointing up at the CTA button, HARD cut at 50.0s!
+      setMouth(47.0, "#mouth-big");
+      tl.to("#brow-l", { y: -7, rotation: 0, duration: 0.22, ease: "power2.out" }, 47.0);
+      tl.to("#brow-r", { y: -7, rotation: 0, duration: 0.22, ease: "power2.out" }, 47.0);
+      tl.to("#prof-head", { rotation: -4, y: -6, duration: 0.22, ease: "back.out(1.7)" }, 47.04);
+      tl.to("#prof-head", { rotation: 3, y: 0, duration: 0.26, ease: "power2.out" }, 48.55);
+      tl.to("#prof-right-hand", { rotation: -18, y: -18, duration: 0.26, ease: "back.out(1.8)" }, 47.08);
+      tl.to("#prof-right-hand", { rotation: -6, y: -6, duration: 0.22, ease: "power2.inOut" }, 48.55);
+      tl.to("#prof-right-hand", { rotation: -16, y: -16, duration: 0.22, ease: "back.out(1.6)" }, 48.85);
+      movePointer(47.02, 620, "#FFE066", 0.32);
+      movePointer(48.55, 830, "#15803D", 0.28);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

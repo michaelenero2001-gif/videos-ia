@@ -1,0 +1,108 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: 'Poppins', sans-serif; }
+    .w-wrap { position: absolute; left: 112px; top: 290px; width: 760px; display: flex; flex-direction: column; gap: 15px; }
+    .w-top { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    .w-index { background: #1D4ED8; color: #FFFFFF; border: 4px solid #141821; border-radius: 14px; box-shadow: 0 5px 0 #141821; padding: 6px 20px; font-family: 'JetBrains Mono', monospace; font-size: 30px; font-weight: 700; letter-spacing: 0.04em; line-height: 1.15; }
+    .w-prog { flex: 1; display: flex; gap: 10px; }
+    .w-seg { flex: 1; height: 22px; border-radius: 999px; border: 4px solid #141821; background: #FFFFFF; }
+    .w-seg.active { background: #FFE066; }
+    .w-seg.done { background: #15803D; }
+
+    .w-en-card { position: relative; background: #FFFFFF; border: 6px solid #141821; border-radius: 24px; box-shadow: 0 9px 0 #141821; padding: 18px 28px 22px; text-align: center; }
+    .w-eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 700; color: #1D4ED8; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 4px; line-height: 1.15; }
+    .w-word { font-family: 'Archivo Black', sans-serif; font-size: 78px; line-height: 1.06; color: #141821; letter-spacing: -0.02em; }
+    
+
+    .w-red-card { position: relative; background: #FFE8E6; border: 5px solid #D62828; border-radius: 24px; box-shadow: 0 8px 0 #9E111A; padding: 16px 26px 22px; text-align: center; }
+    .w-badge-red { display: inline-flex; align-items: center; gap: 8px; background: #C1121F; color: #FFFFFF; border-radius: 999px; padding: 6px 22px; font-size: 28px; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; margin-bottom: 10px; line-height: 1.15; }
+    .w-wrong-wrap { position: relative; display: inline-block; }
+    .w-wrong-text { font-family: 'Poppins', sans-serif; font-size: 60px; font-weight: 800; line-height: 1.12; color: #9E111A; }
+    .w-strike-svg { position: absolute; left: -14px; right: -14px; top: 50%; width: calc(100% + 28px); height: 32px; margin-top: -16px; pointer-events: none; overflow: visible; }
+    .w-strike-line { stroke-dasharray: 100 120; stroke-dashoffset: 110; }
+
+    .w-green-card { position: relative; background: #DFFAE9; border: 6px solid #15803D; border-radius: 24px; box-shadow: 0 10px 0 #14532D; padding: 18px 26px 24px; text-align: center; }
+    .w-badge-green { display: inline-flex; align-items: center; gap: 8px; background: #15803D; color: #FFFFFF; border-radius: 999px; padding: 6px 24px; font-size: 28px; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; margin-bottom: 10px; line-height: 1.15; }
+    .w-right-wrap { position: relative; display: inline-block; isolation: isolate; }
+    .w-highlight-bg { position: absolute; left: -12px; right: -12px; bottom: 4px; top: 12px; background: #FFE066; border-radius: 12px; z-index: 0; transform-origin: left center; }
+    .w-right-text { position: relative; z-index: 2; font-family: 'Poppins', sans-serif; font-size: 74px; font-weight: 900; line-height: 1.1; color: #0B4A23; letter-spacing: -0.01em; }
+
+    .w-trans { background: #FFF4B8; border: 5px solid #141821; border-radius: 999px; box-shadow: 0 6px 0 #141821; padding: 12px 26px; text-align: center; font-size: 38px; font-weight: 800; color: #141821; line-height: 1.18; }
+
+    .w-bubble { position: absolute; left: 420px; top: 1110px; width: 452px; background: #FFFFFF; border: 5px solid #141821; border-radius: 24px; box-shadow: 0 8px 0 #141821; padding: 16px 24px; font-size: 31px; font-weight: 800; line-height: 1.18; color: #141821; }
+    .w-bubble::before { content: ''; position: absolute; left: -24px; top: 52px; width: 0; height: 0; border-top: 14px solid transparent; border-bottom: 14px solid transparent; border-right: 24px solid #141821; }
+    .w-bubble::after { content: ''; position: absolute; left: -16px; top: 56px; width: 0; height: 0; border-top: 10px solid transparent; border-bottom: 10px solid transparent; border-right: 18px solid #FFFFFF; }
+    .w-bubble-tag { display: block; font-family: 'JetBrains Mono', monospace; font-size: 28px; color: #15803D; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; line-height: 1.1; }
+  </style>
+
+  <div id="root" data-composition-id="word-1" data-width="1080" data-height="1920">
+    <div id="w1-clip" class="clip" data-start="0" data-duration="8.8" data-track-index="0">
+      <div id="w1-wrap" class="w-wrap">
+        <div id="w1-top" class="w-top">
+          <div class="w-index">01 / 05</div>
+          <div class="w-prog"><div class="w-seg active"></div><div class="w-seg "></div><div class="w-seg "></div><div class="w-seg "></div><div class="w-seg "></div></div>
+        </div>
+
+        <div id="w1-en" class="w-en-card">
+          <div class="w-eyebrow">Palavra em inglês</div>
+          <div class="w-word">Comfortable</div>
+        </div>
+
+        <div id="w1-red" class="w-red-card">
+          <div class="w-badge-red">✕ Como você fala</div>
+          <div>
+            <span class="w-wrong-wrap">
+              <span class="w-wrong-text">con-for-tei-bol</span>
+              <svg class="w-strike-svg" viewBox="0 0 200 30" preserveAspectRatio="none">
+                <path id="w1-strike" class="w-strike-line" d="M 2 22 Q 100 10 198 8" fill="none" stroke="#D62828" stroke-width="9" stroke-linecap="round" pathLength="100" />
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <div id="w1-green" class="w-green-card">
+          <div class="w-badge-green">✓ Como realmente é</div>
+          <div>
+            <span class="w-right-wrap">
+              <span id="w1-hl" class="w-highlight-bg"></span>
+              <span class="w-right-text">KÂMF-tâ-bôl</span>
+            </span>
+          </div>
+        </div>
+
+        <div id="w1-trans" class="w-trans">= confortável</div>
+      </div>
+
+      <div id="w1-bubble" class="w-bubble">
+        <span class="w-bubble-tag">Dica do prof</span>
+        São 3 sílabas, não 4! Engole o “or”.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#w1-top", { y: -14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.22, ease: "power4.out" }, 0);
+    tl.fromTo("#w1-en", { x: 52, scale: 0.94, opacity: 0 }, { x: 0, scale: 1, opacity: 1, duration: 0.32, ease: "expo.out" }, 0.04);
+
+    tl.fromTo("#w1-red", { x: -42, scale: 0.92, opacity: 0 }, { x: 0, scale: 1, opacity: 1, duration: 0.28, ease: "back.out(1.4)" }, 1.55);
+    tl.to("#w1-red", { x: 10, duration: 0.06, ease: "power1.inOut" }, 3.10);
+    tl.to("#w1-red", { x: -10, duration: 0.06, ease: "power1.inOut" }, 3.16);
+    tl.to("#w1-red", { x: 0, duration: 0.08, ease: "power2.out" }, 3.22);
+
+    tl.to("#w1-strike", { strokeDashoffset: 0, autoRound: false, duration: 0.28, ease: "power3.out" }, 3.20);
+    
+    tl.to("#w1-red", { opacity: 0.62, scale: 0.97, duration: 0.24, ease: "power2.out" }, 3.85);
+
+    tl.fromTo("#w1-green", { y: 30, scale: 0.86, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.34, ease: "back.out(1.5)" }, 3.95);
+    tl.fromTo("#w1-hl", { scaleX: 0 }, { scaleX: 1, duration: 0.32, ease: "power3.out" }, 4.22);
+
+    tl.fromTo("#w1-trans", { y: 18, scale: 0.9, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.26, ease: "back.out(1.5)" }, 5.80);
+    tl.fromTo("#w1-bubble", { scale: 0.82, y: 10, opacity: 0, transformOrigin: "left center" }, { scale: 1, y: 0, opacity: 1, duration: 0.26, ease: "back.out(1.5)" }, 5.95);
+
+    tl.to("#w1-wrap", { x: -64, opacity: 0, duration: 0.24, ease: "power3.in" }, 8.50);
+    tl.to("#w1-bubble", { scale: 0.88, opacity: 0, duration: 0.2, ease: "power3.in" }, 8.52);
+
+    window.__timelines["word-1"] = tl;
+  </script>
+</template>
