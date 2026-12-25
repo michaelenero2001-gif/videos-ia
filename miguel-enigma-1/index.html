@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="es" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --sky-top: #060d1c;
+        --sky-mid: #0e203d;
+        --sky-low: #1b3864;
+        --snow-light: #f4f9ff;
+        --snow-mid: #dbe9f8;
+        --snow-shadow: #93b0cf;
+        --yellow: #ffd43b;
+        --yellow-dark: #f59f00;
+        --red: #ff3b3b;
+        --red-dark: #c92a2a;
+        --ink: #0b1220;
+        --white: #f8fafc;
+        --wood-1: #7c4d2d;
+        --wood-2: #61391f;
+        --wood-3: #4b2b17;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--sky-top);
+      }
+
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        font-family: 'Montserrat', 'Arial Black', 'Liberation Sans', sans-serif;
+      }
+
+      /* Full-bleed dark winter sky backdrop */
+      #bg-sky {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 76% 18%, rgba(215, 232, 255, 0.22) 0%, rgba(14, 32, 61, 0) 36%),
+          linear-gradient(180deg, #060d1c 0%, #0d1f3a 42%, #19355e 74%, #254873 100%);
+        z-index: 0;
+      }
+
+      /* Subtle cinematic dark vignette */
+      #vignette {
+        position: absolute;
+        inset: 0;
+        box-shadow: inset 0 0 180px rgba(2, 6, 16, 0.72);
+        z-index: 15;
+        pointer-events: none;
+      }
+
+      /* Stars & Moon layer */
+      #sky-art {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      /* Snowfall overlay layer (always visible, deterministic) */
+      #snow-layer {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+        z-index: 14;
+        pointer-events: none;
+      }
+
+      /* Persistent top-center watermark */
+      #watermark {
+        position: absolute;
+        top: 66px;
+        left: 0;
+        width: 1080px;
+        text-align: center;
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: rgba(241, 245, 249, 0.48);
+        text-shadow: 0 2px 10px rgba(4, 10, 22, 0.75);
+        z-index: 40;
+        pointer-events: none;
+      }
+
+      /* Timed scene wrappers */
+      .clip {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+      }
+
+      #scene-hook {
+        z-index: 10;
+      }
+
+      #scene-world {
+        z-index: 8;
+        overflow: hidden;
+      }
+
+      #camera-rig {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+        transform-origin: 500px 1080px;
+      }
+
+      #world-svg {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+      }
+
+      /* UI Safe-zone container (keeps right ~150px and bottom ~340px clear for Shorts UI) */
+      .safe-zone {
+        position: absolute;
+        left: 54px;
+        width: 870px;
+        z-index: 25;
+        pointer-events: none;
+      }
+
+      /* Hook headline & subtitle */
+      #hook-ui {
+        top: 152px;
+        text-align: center;
+      }
+
+      #hook-kicker {
+        display: inline-block;
+        background: var(--red);
+        color: var(--white);
+        font-size: 28px;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        padding: 10px 28px;
+        border-radius: 999px;
+        border: 4px solid var(--ink);
+        box-shadow: 0 8px 0 rgba(4, 10, 22, 0.55);
+        margin-bottom: 24px;
+      }
+
+      #hook-title {
+        font-size: 84px;
+        line-height: 1.02;
+        font-weight: 900;
+        color: var(--yellow);
+        text-transform: uppercase;
+        letter-spacing: -0.02em;
+        -webkit-text-stroke: 6px var(--ink);
+        paint-order: stroke fill;
+        text-shadow: 0 10px 0 rgba(4, 10, 22, 0.72), 0 18px 40px rgba(0, 0, 0, 0.55);
+      }
+
+      #hook-sub {
+        display: inline-block;
+        margin-top: 28px;
+        background: rgba(11, 18, 32, 0.88);
+        color: var(--white);
+        font-size: 32px;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        padding: 16px 32px;
+        border-radius: 20px;
+        border: 4px solid var(--yellow);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+      }
+
+      /* Story / Scene headers */
+      #world-header {
+        top: 138px;
+        text-align: center;
+      }
+
+      .header-pill {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .badge-tag {
+        display: inline-block;
+        background: var(--red);
+        color: var(--white);
+        font-size: 26px;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        padding: 8px 26px;
+        border-radius: 999px;
+        border: 4px solid var(--ink);
+        box-shadow: 0 6px 0 rgba(4, 10, 22, 0.55);
+      }
+
+      .big-banner {
+        font-size: 56px;
+        line-height: 1.08;
+        font-weight: 900;
+        color: var(--yellow);
+        text-transform: uppercase;
+        -webkit-text-stroke: 5px var(--ink);
+        paint-order: stroke fill;
+        text-shadow: 0 8px 0 rgba(4, 10, 22, 0.72), 0 14px 30px rgba(0, 0, 0, 0.5);
+      }
+
+      .story-card {
+        background: rgba(8, 15, 29, 0.88);
+        border: 4px solid rgba(255, 212, 59, 0.92);
+        border-radius: 22px;
+        padding: 16px 28px;
+        color: var(--white);
+        font-size: 34px;
+        font-weight: 800;
+        line-height: 1.24;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      }
+
+      .story-card strong {
+        color: var(--yellow);
+      }
+
+      /* Suspect speech bubble inside safe zone */
+      #speech-bubble {
+        position: absolute;
+        left: 72px;
+        top: 560px;
+        width: 470px;
+        background: #ffffff;
+        color: #0b1220;
+        border: 5px solid #0b1220;
+        border-radius: 28px;
+        padding: 20px 26px;
+        font-size: 30px;
+        font-weight: 800;
+        line-height: 1.24;
+        text-align: center;
+        box-shadow: 0 12px 0 rgba(4, 10, 22, 0.42);
+        z-index: 24;
+      }
+
+      #speech-bubble::after {
+        content: "";
+        position: absolute;
+        right: 46px;
+        bottom: -24px;
+        width: 0;
+        height: 0;
+        border-left: 16px solid transparent;
+        border-right: 16px solid transparent;
+        border-top: 24px solid #0b1220;
+      }
+
+      #speech-bubble::before {
+        content: "";
+        position: absolute;
+        right: 50px;
+        bottom: -16px;
+        width: 0;
+        height: 0;
+        border-left: 12px solid transparent;
+        border-right: 12px solid transparent;
+        border-top: 19px solid #ffffff;
+        z-index: 1;
+      }
+
+      /* Clue pills on screen (numbered 1, 2, 3) */
+      .clue-pill {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: rgba(8, 15, 29, 0.9);
+        border: 4px solid var(--yellow);
+        border-radius: 999px;
+        padding: 10px 20px 10px 12px;
+        color: var(--white);
+        font-size: 26px;
+        font-weight: 800;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+        z-index: 24;
+        white-space: nowrap;
+      }
+
+      .clue-num {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--yellow);
+        color: var(--ink);
+        font-size: 26px;
+        font-weight: 900;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      /* Countdown UI (Scene 3) */
+      #countdown-ui {
+        top: 148px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        z-index: 28;
+      }
+
+      #clock-wrap {
+        position: relative;
+        width: 310px;
+        height: 310px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #clock-num {
+        position: absolute;
+        width: 240px;
+        height: 150px;
+        top: 96px;
+        left: 35px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .cnum {
+        position: absolute;
+        font-size: 132px;
+        font-weight: 900;
+        color: var(--yellow);
+        -webkit-text-stroke: 6px var(--ink);
+        paint-order: stroke fill;
+        text-shadow: 0 8px 0 rgba(4, 10, 22, 0.72);
+        line-height: 1;
+        opacity: 0;
+        visibility: hidden;
+      }
+
+      #countdown-cta {
+        margin-top: 18px;
+        background: var(--yellow);
+        color: var(--ink);
+        font-size: 38px;
+        font-weight: 900;
+        line-height: 1.15;
+        text-align: center;
+        padding: 18px 34px;
+        border-radius: 22px;
+        border: 5px solid var(--ink);
+        box-shadow: 0 10px 0 rgba(4, 10, 22, 0.65);
+        text-transform: uppercase;
+        max-width: 820px;
+      }
+
+      /* Scene 4 Reveal UI */
+      #reveal-ui {
+        top: 146px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        z-index: 29;
+      }
+
+      #reveal-title {
+        font-size: 86px;
+        line-height: 1.02;
+        font-weight: 900;
+        color: #ff4d4d;
+        text-transform: uppercase;
+        -webkit-text-stroke: 7px var(--ink);
+        paint-order: stroke fill;
+        text-shadow: 0 10px 0 rgba(4, 10, 22, 0.78), 0 0 36px rgba(255, 59, 59, 0.45);
+      }
+
+      #reveal-explain {
+        margin-top: 18px;
+        background: rgba(8, 15, 29, 0.92);
+        border: 5px solid var(--red);
+        border-radius: 22px;
+        padding: 18px 30px;
+        color: var(--white);
+        font-size: 34px;
+        font-weight: 800;
+        line-height: 1.25;
+        max-width: 820px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      }
+
+      #reveal-explain strong {
+        color: var(--yellow);
+      }
+
+      #reveal-cta {
+        position: absolute;
+        left: 54px;
+        width: 870px;
+        top: 1388px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        z-index: 30;
+        pointer-events: none;
+      }
+
+      #cta-box {
+        background: var(--yellow);
+        color: var(--ink);
+        border: 6px solid var(--ink);
+        border-radius: 26px;
+        padding: 20px 38px;
+        box-shadow: 0 12px 0 rgba(4, 10, 22, 0.68);
+      }
+
+      #cta-q {
+        font-size: 30px;
+        font-weight: 900;
+        letter-spacing: 0.04em;
+        color: var(--red-dark);
+        text-transform: uppercase;
+      }
+
+      #cta-main {
+        font-size: 40px;
+        font-weight: 900;
+        line-height: 1.1;
+        margin-top: 4px;
+        color: var(--ink);
+        text-transform: uppercase;
+      }
+
+      /* Subtle red alert flash overlay */
+      #red-flash {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 60% 66%, rgba(255, 59, 59, 0.36) 0%, rgba(255, 59, 59, 0) 62%);
+        z-index: 16;
+        pointer-events: none;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="43.12"
+      data-width="1080"
+      data-height="1920"
+      data-fps="30"
+    >
+      <!-- Persistent Background -->
+      <div id="bg-sky" data-layout-ignore></div>
+
+      <!-- Stars & Moon -->
+      <svg id="sky-art" viewBox="0 0 1080 1920" data-layout-ignore aria-hidden="true">
+        <defs>
+          <radialGradient id="moon-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#f8fbff" stop-opacity="0.48" />
+            <stop offset="45%" stop-color="#bfd7ff" stop-opacity="0.16" />
+            <stop offset="100%" stop-color="#bfd7ff" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <g id="stars-group"></g>
+        <!-- Full winter moon in upper right sky -->
+        <circle cx="835" cy="295" r="195" fill="url(#moon-glow)" />
+        <circle cx="835" cy="295" r="78" fill="#eef5ff" />
+        <circle cx="812" cy="276" r="14" fill="#d3e3f8" opacity="0.55" />
+        <circle cx="860" cy="318" r="20" fill="#d3e3f8" opacity="0.45" />
+        <circle cx="852" cy="264" r="9" fill="#d3e3f8" opacity="0.4" />
+      </svg>
+
+      <!-- Persistent Watermark -->
+      <div id="watermark" data-layout-ignore>@MiguelEnigma</div>
+
+      <!-- ==================== SCENE 1: HOOK (0.00 - 5.45s) ==================== -->
+      <div id="scene-hook" class="clip" data-start="0" data-duration="5.45" data-track-index="1">
+        <!-- Hook background mountains/trees + big detective stickman pointing magnifying glass -->
+        <svg viewBox="0 0 1080 1920" width="1080" height="1920" aria-hidden="true">
+          <!-- Distant snowy pines silhouette -->
+          <path d="M0 1320 Q270 1230 540 1290 T1080 1260 L1080 1920 L0 1920 Z" fill="#102542" />
+          <path d="M0 1430 Q300 1370 590 1420 T1080 1390 L1080 1920 L0 1920 Z" fill="#cfe2f5" />
+          <path d="M0 1510 Q320 1455 680 1500 T1080 1475 L1080 1920 L0 1920 Z" fill="#e9f2fc" />
+          <!-- Pine silhouettes flanking -->
+          <g fill="#0c1b33">
+            <polygon points="85,1120 20,1360 150,1360" />
+            <polygon points="85,1030 35,1215 135,1215" />
+            <polygon points="180,1190 125,1370 235,1370" />
+            <polygon points="945,1110 875,1370 1015,1370" />
+            <polygon points="945,1020 895,1215 995,1215" />
+          </g>
+
+          <!-- Spotlight glow behind detective -->
+          <ellipse cx="485" cy="1120" rx="340" ry="380" fill="#ffd43b" opacity="0.09" />
+
+          <!-- BIG DETECTIVE STICKMAN (pointing magnifying glass at camera) -->
+          <g id="hook-detective" transform="translate(0, 0)">
+            <!-- Shadow on snow -->
+            <ellipse cx="485" cy="1518" rx="145" ry="28" fill="#89a8cb" opacity="0.65" />
+
+            <!-- Legs -->
+            <path d="M445 1275 L415 1505 L368 1505" fill="none" stroke="#0b1220" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M525 1275 L560 1505 L608 1505" fill="none" stroke="#0b1220" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
+
+            <!-- Trench coat torso -->
+            <g id="hook-det-body" transform-origin="485 1260">
+              <path
+                d="M405 975 L565 975 L615 1315 L355 1315 Z"
+                fill="#c79e63"
+                stroke="#0b1220"
+                stroke-width="14"
+                stroke-linejoin="round"
+              />
+              <!-- Coat lapels -->
+              <polygon points="405,975 485,1090 442,1105 390,1012" fill="#e0bd85" stroke="#0b1220" stroke-width="10" stroke-linejoin="round" />
+              <polygon points="565,975 485,1090 528,1105 580,1012" fill="#e0bd85" stroke="#0b1220" stroke-width="10" stroke-linejoin="round" />
+              <!-- Red tie -->
+              <polygon points="472,1020 498,1020 508,1150 485,1180 462,1150" fill="#d93025" stroke="#0b1220" stroke-width="8" stroke-linejoin="round" />
+              <!-- Belt -->
+              <rect x="374" y="1185" width="222" height="32" rx="8" fill="#6b4423" stroke="#0b1220" stroke-width="10" />
+              <rect x="462" y="1180" width="46" height="42" rx="6" fill="#ffd43b" stroke="#0b1220" stroke-width="9" />
+
+              <!-- Left arm on hip -->
+              <path d="M408 1005 L322 1110 L372 1195" fill="none" stroke="#c79e63" stroke-width="44" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M408 1005 L322 1110 L372 1195" fill="none" stroke="#0b1220" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="378" cy="1198" r="26" fill="#f8fafc" stroke="#0b1220" stroke-width="11" />
+
+              <!-- Head -->
+              <g id="hook-det-head" transform-origin="485 955">
+                <circle cx="485" cy="870" r="106" fill="#f8fafc" stroke="#0b1220" stroke-width="14" />
+                <!-- Expressive focused eyebrows -->
+                <path d="M418 825 Q445 805 470 822" fill="none" stroke="#0b1220" stroke-width="12" stroke-linecap="round" />
+                <path d="M500 818 Q526 798 552 818" fill="none" stroke="#0b1220" stroke-width="12" stroke-linecap="round" />
+                <!-- Eyes -->
+                <g id="hook-eyes">
+                  <ellipse cx="448" cy="862" rx="14" ry="18" fill="#0b1220" />
+                  <circle cx="452" cy="856" r="5" fill="#ffffff" />
+                  <ellipse cx="522" cy="862" rx="14" ry="18" fill="#0b1220" />
+                  <circle cx="526" cy="856" r="5" fill="#ffffff" />
+                </g>
+                <!-- Confident smirk -->
+                <path d="M450 916 Q492 940 532 908" fill="none" stroke="#0b1220" stroke-width="11" stroke-linecap="round" />
+
+                <!-- Classic Fedora Hat -->
+                <ellipse cx="485" cy="792" rx="158" ry="28" fill="#2d241c" stroke="#0b1220" stroke-width="13" />
+                <path
+                  d="M385 786 C392 678 440 658 485 676 C530 658 578 678 585 786 Z"
+                  fill="#46372a"
+                  stroke="#0b1220"
+                  stroke-width="13"
+                  stroke-linejoin="round"
+                />
+                <!-- Yellow/Gold hat band -->
+                <path d="M389 756 Q485 772 581 756 L584 780 Q485 796 386 780 Z" fill="#ffd43b" stroke="#0b1220" stroke-width="8" />
+              </g>
+
+              <!-- Right arm pushing GIANT magnifying glass toward the camera -->
+              <g id="hook-lens-arm" transform-origin="556 1015">
+                <path d="M556 1015 L650 1070 L702 1030" fill="none" stroke="#c79e63" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M556 1015 L650 1070 L702 1030" fill="none" stroke="#0b1220" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+
+                <!-- Magnifying Glass scaled huge toward viewer -->
+                <g transform="translate(650, 960)">
+                  <g id="hook-lens" transform-origin="0 0">
+                  <!-- Handle -->
+                  <line x1="28" y1="68" x2="72" y2="188" stroke="#6b4423" stroke-width="34" stroke-linecap="round" />
+                  <line x1="28" y1="68" x2="72" y2="188" stroke="#0b1220" stroke-width="10" stroke-linecap="round" opacity="0.4" />
+                  <!-- Grip Hand -->
+                  <circle cx="52" cy="118" r="28" fill="#f8fafc" stroke="#0b1220" stroke-width="11" />
+                  <!-- Lens glass -->
+                  <circle cx="-12" cy="-18" r="142" fill="#89d4ff" fill-opacity="0.32" stroke="#0b1220" stroke-width="26" />
+                  <circle cx="-12" cy="-18" r="138" fill="none" stroke="#ffd43b" stroke-width="14" />
+                  <circle cx="-12" cy="-18" r="120" fill="none" stroke="#0b1220" stroke-width="7" />
+                  <!-- Glossy glint + subtle mystery question mark inside lens -->
+                  <path d="M-92 -68 Q-52 -118 14 -116" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" opacity="0.72" />
+                  <path d="M-108 -34 Q-102 -50 -92 -56" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" opacity="0.55" />
+                  <text
+                    x="-12"
+                    y="32"
+                    text-anchor="middle"
+                    font-family="Montserrat, Arial Black, sans-serif"
+                    font-size="140"
+                    font-weight="900"
+                    fill="#ffd43b"
+                    stroke="#0b1220"
+                    stroke-width="10"
+                    paint-order="stroke fill"
+                  >?</text>
+                  </g>
+                </g>
+              </g>
+            </g>
+          </g>
+        </svg>
+
+        <div id="hook-ui" class="safe-zone">
+          <div id="hook-kicker">ENIGMA DEL DÍA</div>
+          <div id="hook-title">¿TIENES MENTE<br />DE DETECTIVE?</div>
+          <div id="hook-sub">RESUÉLVELO EN 10 SEGUNDOS</div>
+        </div>
+      </div>
+
+      <!-- ==================== SCENES 2, 3 & 4: WINTER CABIN WORLD (5.45 - 43.12s) ==================== -->
+      <div id="scene-world" class="clip" data-start="5.45" data-duration="37.67" data-track-index="2">
+        <div id="camera-rig">
+          <svg id="world-svg" viewBox="0 0 1080 1920" width="1080" height="1920" aria-hidden="true">
+            <defs>
+              <linearGradient id="cabin-wall" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#875534" />
+                <stop offset="100%" stop-color="#5a341c" />
+              </linearGradient>
+              <linearGradient id="snow-ground" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#dbe9f8" />
+                <stop offset="45%" stop-color="#eef5fc" />
+                <stop offset="100%" stop-color="#cde0f4" />
+              </linearGradient>
+              <linearGradient id="win-glass" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#4d7aa8" />
+                <stop offset="55%" stop-color="#223e61" />
+                <stop offset="100%" stop-color="#172c47" />
+              </linearGradient>
+            </defs>
+
+            <!-- Distant snowy mountains -->
+            <polygon points="-40,1040 190,740 430,1040" fill="#132a4c" />
+            <polygon points="190,740 120,842 162,824 196,850 225,826 266,845" fill="#bdd5ef" opacity="0.65" />
+            <polygon points="560,1040 830,700 1120,1040" fill="#102544" />
+            <polygon points="830,700 742,812 786,796 828,828 872,794 920,814" fill="#bdd5ef" opacity="0.58" />
+
+            <!-- Mid-ground pine forest (left and right leading into the woods!) -->
+            <g id="forest-bg">
+              <!-- Left pines -->
+              <g transform="translate(80, 960)">
+                <rect x="-12" y="80" width="24" height="70" fill="#3a2315" />
+                <polygon points="0,-160 -78,20 78,20" fill="#163c46" stroke="#0b1220" stroke-width="5" stroke-linejoin="round" />
+                <polygon points="0,-90 -92,100 92,100" fill="#12323a" stroke="#0b1220" stroke-width="5" stroke-linejoin="round" />
+                <polygon points="0,-160 -34,-82 0,-94 34,-82" fill="#e6f1fc" />
+              </g>
+              <g transform="translate(205, 920) scale(0.86)">
+                <rect x="-12" y="80" width="24" height="70" fill="#3a2315" />
+                <polygon points="0,-160 -78,20 78,20" fill="#1b4954" stroke="#0b1220" stroke-width="5" stroke-linejoin="round" />
+                <polygon points="0,-90 -92,100 92,100" fill="#153c46" stroke="#0b1220" stroke-width="5" stroke-linejoin="round" />
+                <polygon points="0,-160 -34,-82 0,-94 34,-82" fill="#e6f1fc" />
+              </g>
+              <!-- Right forest (where footprints lead!) -->
+              <g transform="translate(905, 935)">
+                <rect x="-12" y="80" width="24" height="85" fill="#3a2315" />
+                <polygon points="0,-170 -82,18 82,18" fill="#163d47" stroke="#0b1220" stroke-width="5" stroke-linejoin="round" />
+                <polygon points="0,-95 -98,108 98,108" fill="#12323b" stroke="#0b1220" stroke-width="5" stroke-linejoin="round" />
+                <polygon points="0,-170 -36,-86 0,-98 36,-86" fill="#e6f1fc" />
+              </g>
+              <g transform="translate(1015, 995) scale(1.06)">
+                <rect x="-12" y="80" width="24" height="85" fill="#3a2315" />
+                <polygon points="0,-170 -82,18 82,18" fill="#0f2c36" stroke="#0b1220" stroke-width="5" stroke-linejoin="round" />
+                <polygon points="0,-95 -98,108 98,108" fill="#0c232b" stroke="#0b1220" stroke-width="5" stroke-linejoin="round" />
+                <polygon points="0,-170 -36,-86 0,-98 36,-86" fill="#e6f1fc" />
+              </g>
+            </g>
+
+            <!-- Snow-covered ground -->
+            <path d="M-80 1020 Q280 960 580 1015 T1160 990 L1160 2000 L-80 2000 Z" fill="url(#snow-ground)" />
+            <!-- Soft hill ridge shading -->
+            <path d="M-80 1180 Q320 1125 690 1175 T1160 1150" fill="none" stroke="#b5cee8" stroke-width="8" opacity="0.7" />
+            <path d="M-80 1430 Q360 1365 760 1435 T1160 1405 L1160 2000 L-80 2000 Z" fill="#cde0f4" opacity="0.7" />
+
+            <!-- ==================== WOODEN CABIN ==================== -->
+            <g id="cabin">
+              <!-- Ground shadow under cabin -->
+              <ellipse cx="475" cy="1128" rx="310" ry="30" fill="#89a7ca" opacity="0.6" />
+
+              <!-- Chimney + rising smoke puffs -->
+              <g id="smoke-group">
+                <circle id="smoke-1" cx="636" cy="640" r="18" fill="#cbd5e1" opacity="0.45" />
+                <circle id="smoke-2" cx="655" cy="590" r="24" fill="#cbd5e1" opacity="0.32" />
+                <circle id="smoke-3" cx="680" cy="532" r="30" fill="#cbd5e1" opacity="0.2" />
+              </g>
+              <rect x="605" y="660" width="62" height="125" fill="#7a4438" stroke="#0b1220" stroke-width="9" stroke-linejoin="round" />
+              <line x1="605" y1="692" x2="667" y2="692" stroke="#0b1220" stroke-width="6" />
+              <line x1="605" y1="724" x2="667" y2="724" stroke="#0b1220" stroke-width="6" />
+              <!-- Chimney snow cap -->
+              <path d="M594 664 Q636 644 678 664 Q656 678 636 670 Q615 678 594 664 Z" fill="#f4f9ff" stroke="#0b1220" stroke-width="6" />
+
+              <!-- Main cabin walls -->
+              <rect x="220" y="810" width="510" height="312" fill="url(#cabin-wall)" stroke="#0b1220" stroke-width="11" stroke-linejoin="round" />
+              <!-- Horizontal log seams -->
+              <g stroke="#3d2211" stroke-width="5" opacity="0.72">
+                <line x1="224" y1="862" x2="726" y2="862" />
+                <line x1="224" y1="914" x2="726" y2="914" />
+                <line x1="224" y1="966" x2="726" y2="966" />
+                <line x1="224" y1="1018" x2="726" y2="1018" />
+                <line x1="224" y1="1070" x2="726" y2="1070" />
+              </g>
+              <!-- Corner log ends -->
+              <g fill="#693f24" stroke="#0b1220" stroke-width="5">
+                <circle cx="218" cy="836" r="14" /><circle cx="218" cy="888" r="14" /><circle cx="218" cy="940" r="14" /><circle cx="218" cy="992" r="14" /><circle cx="218" cy="1044" r="14" /><circle cx="218" cy="1096" r="14" />
+                <circle cx="732" cy="836" r="14" /><circle cx="732" cy="888" r="14" /><circle cx="732" cy="940" r="14" /><circle cx="732" cy="992" r="14" /><circle cx="732" cy="1044" r="14" /><circle cx="732" cy="1096" r="14" />
+              </g>
+
+              <!-- Cabin roof with thick winter snow -->
+              <polygon points="150,828 475,650 800,828" fill="#462816" stroke="#0b1220" stroke-width="12" stroke-linejoin="round" />
+              <!-- Thick snow blanket on roof -->
+              <path
+                d="M142 824 L475 642 L808 824 C792 848 756 844 736 822 C704 848 666 842 642 818 C610 842 562 840 538 818 C498 844 452 844 414 818 C374 842 332 842 296 818 C258 844 218 846 190 824 C172 844 152 842 142 824 Z"
+                fill="#f4f9ff"
+                stroke="#0b1220"
+                stroke-width="9"
+                stroke-linejoin="round"
+              />
+
+              <!-- DOOR -->
+              <rect x="405" y="902" width="136" height="220" rx="8" fill="#402312" stroke="#0b1220" stroke-width="9" />
+              <rect x="422" y="920" width="102" height="82" rx="4" fill="#4f2c17" stroke="#0b1220" stroke-width="5" />
+              <rect x="422" y="1020" width="102" height="82" rx="4" fill="#4f2c17" stroke="#0b1220" stroke-width="5" />
+              <circle cx="515" cy="1014" r="10" fill="#ffd43b" stroke="#0b1220" stroke-width="4" />
+              <!-- Snow-dusted porch step -->
+              <rect x="385" y="1116" width="176" height="24" rx="5" fill="#9fb9d6" stroke="#0b1220" stroke-width="6" />
+
+              <!-- DETAIL 2: STACKED FIREWOOD NEXT TO THE ENTRANCE (LEFT OF DOOR) -->
+              <g id="detail-firewood">
+                <rect x="242" y="1026" width="128" height="96" rx="8" fill="#3a2011" stroke="#0b1220" stroke-width="7" />
+                <!-- Rows of cut round firewood logs -->
+                <g stroke="#0b1220" stroke-width="5">
+                  <circle cx="268" cy="1098" r="19" fill="#c9935f" /><circle cx="306" cy="1098" r="19" fill="#d9a673" /><circle cx="344" cy="1098" r="19" fill="#c28b56" />
+                  <circle cx="286" cy="1066" r="19" fill="#d9a673" /><circle cx="326" cy="1066" r="19" fill="#b9834e" />
+                  <circle cx="266" cy="1044" r="15" fill="#c9935f" /><circle cx="306" cy="1042" r="16" fill="#d9a673" /><circle cx="346" cy="1045" r="14" fill="#c28b56" />
+                </g>
+                <!-- Log rings -->
+                <g fill="none" stroke="#85512a" stroke-width="2.5">
+                  <circle cx="268" cy="1098" r="8" /><circle cx="306" cy="1098" r="8" /><circle cx="344" cy="1098" r="8" />
+                  <circle cx="286" cy="1066" r="8" /><circle cx="326" cy="1066" r="8" />
+                </g>
+                <!-- Snow topping on firewood -->
+                <path d="M242 1034 Q276 1014 310 1028 Q340 1014 370 1034 Q338 1044 306 1036 Q274 1044 242 1034 Z" fill="#f4f9ff" stroke="#0b1220" stroke-width="4" />
+                <!-- Highlight ring (appears when Clue 2 spotlighted) -->
+                <rect id="hl-firewood" x="230" y="1012" width="152" height="122" rx="18" fill="none" stroke="#ffd43b" stroke-width="8" stroke-dasharray="14 10" opacity="0" />
+              </g>
+
+              <!-- DETAIL 3: CLOSED WINDOW (RIGHT OF DOOR) -->
+              <g id="detail-window">
+                <rect x="580" y="902" width="118" height="114" rx="6" fill="url(#win-glass)" stroke="#0b1220" stroke-width="9" />
+                <!-- Crossbars showing window tightly closed -->
+                <line x1="639" y1="902" x2="639" y2="1016" stroke="#472816" stroke-width="11" />
+                <line x1="580" y1="959" x2="698" y2="959" stroke="#472816" stroke-width="11" />
+                <!-- Frost reflections -->
+                <line x1="596" y1="918" x2="624" y2="946" stroke="#dbeafe" stroke-width="5" stroke-linecap="round" opacity="0.55" />
+                <line x1="656" y1="974" x2="682" y2="1000" stroke="#dbeafe" stroke-width="5" stroke-linecap="round" opacity="0.5" />
+                <!-- Snow sill -->
+                <rect x="570" y="1012" width="138" height="18" rx="6" fill="#f4f9ff" stroke="#0b1220" stroke-width="5" />
+                <!-- Highlight ring (appears when Clue 3 spotlighted) -->
+                <rect id="hl-window" x="562" y="886" width="154" height="156" rx="18" fill="none" stroke="#ffd43b" stroke-width="8" stroke-dasharray="14 10" opacity="0" />
+              </g>
+            </g>
+
+            <!-- ==================== DETAIL 1: BOOT FOOTPRINTS GOING ONLY OUTWARD FROM DOOR -> FOREST ==================== -->
+            <g id="detail-footprints">
+              <!-- Subtle faint snow track path guiding eye from porch outward to right/bottom-right -->
+              <path
+                d="M472 1152 Q580 1235 675 1292 T920 1372"
+                fill="none"
+                stroke="#b7d0ea"
+                stroke-width="26"
+                stroke-linecap="round"
+                opacity="0.35"
+              />
+              <!-- Crisp dark-blue boot footprints: heel closer to door (-x), rounded toe pointing OUTWARD (+x) toward forest! -->
+              <!-- Step 1 (left boot) -->
+              <g transform="translate(502, 1172) rotate(32)">
+                <rect x="-20" y="-10" width="12" height="20" rx="4" fill="#1e3a5f" stroke="#0b1220" stroke-width="2.5" />
+                <ellipse cx="7" cy="0" rx="18" ry="12" fill="#1e3a5f" stroke="#0b1220" stroke-width="2.5" />
+              </g>
+              <!-- Step 2 (right boot) -->
+              <g transform="translate(566, 1192) rotate(30)">
+                <rect x="-20" y="-10" width="12" height="20" rx="4" fill="#1e3a5f" stroke="#0b1220" stroke-width="2.5" />
+                <ellipse cx="7" cy="0" rx="18" ry="12" fill="#1e3a5f" stroke="#0b1220" stroke-width="2.5" />
+              </g>
+              <!-- Step 3 (left boot) -->
+              <g transform="translate(612, 1252) rotate(26)">
+                <rect x="-22" y="-11" width="13" height="22" rx="4" fill="#183254" stroke="#0b1220" stroke-width="2.5" />
+                <ellipse cx="8" cy="0" rx="19" ry="13" fill="#183254" stroke="#0b1220" stroke-width="2.5" />
+              </g>
+              <!-- Step 4 (right boot) -->
+              <g transform="translate(684, 1268) rotate(24)">
+                <rect x="-22" y="-11" width="13" height="22" rx="4" fill="#183254" stroke="#0b1220" stroke-width="2.5" />
+                <ellipse cx="8" cy="0" rx="19" ry="13" fill="#183254" stroke="#0b1220" stroke-width="2.5" />
+              </g>
+              <!-- Step 5 (left boot) -->
+              <g transform="translate(744, 1318) rotate(20)">
+                <rect x="-23" y="-11" width="14" height="22" rx="4" fill="#142b4a" stroke="#0b1220" stroke-width="2.5" />
+                <ellipse cx="9" cy="0" rx="20" ry="14" fill="#142b4a" stroke="#0b1220" stroke-width="2.5" />
+              </g>
+              <!-- Step 6 (right boot) -->
+              <g transform="translate(822, 1330) rotate(16)">
+                <rect x="-23" y="-11" width="14" height="22" rx="4" fill="#142b4a" stroke="#0b1220" stroke-width="2.5" />
+                <ellipse cx="9" cy="0" rx="20" ry="14" fill="#142b4a" stroke="#0b1220" stroke-width="2.5" />
+              </g>
+
+              <!-- Subtle golden clue highlight oval (Scene 2) -->
+              <ellipse id="hl-footprints" cx="662" cy="1256" rx="205" ry="96" transform="rotate(24 662 1256)" fill="none" stroke="#ffd43b" stroke-width="9" stroke-dasharray="18 12" opacity="0" />
+
+              <!-- SCENE 4 REVEAL: ANIMATED RED CIRCLE + DIRECTIONAL OUTWARD ARROWS -->
+              <ellipse
+                id="reveal-circle"
+                cx="662"
+                cy="1256"
+                rx="222"
+                ry="108"
+                transform="rotate(24 662 1256)"
+                fill="rgba(255, 59, 59, 0.14)"
+                stroke="#ff3b3b"
+                stroke-width="15"
+                stroke-linecap="round"
+                stroke-dasharray="1150"
+                stroke-dashoffset="1150"
+                opacity="0"
+              />
+              <!-- Directional arrow showing outward direction (DOOR -> FOREST) -->
+              <g id="reveal-arrow" opacity="0">
+                <path
+                  d="M522 1140 Q670 1202 850 1265"
+                  fill="none"
+                  stroke="#ff3b3b"
+                  stroke-width="13"
+                  stroke-linecap="round"
+                  stroke-dasharray="22 14"
+                />
+                <polygon points="878,1274 828,1228 814,1282" fill="#ff3b3b" stroke="#0b1220" stroke-width="4" stroke-linejoin="round" />
+                <rect x="612" y="1096" width="234" height="54" rx="14" fill="#ff3b3b" stroke="#0b1220" stroke-width="5" />
+                <text
+                  x="729"
+                  y="1132"
+                  text-anchor="middle"
+                  font-family="Montserrat, Arial Black, sans-serif"
+                  font-size="25"
+                  font-weight="900"
+                  fill="#ffffff"
+                >SOLO SALEN →</text>
+              </g>
+            </g>
+
+            <!-- ==================== SUSPECT STICKMAN (SHIVERING BY THE DOOR) ==================== -->
+            <g transform="translate(472, 1148)">
+              <g id="suspect-inner">
+              <!-- Shadow -->
+              <ellipse cx="0" cy="4" rx="46" ry="12" fill="#85a4c7" opacity="0.7" />
+              <!-- Cold breath puff -->
+              <circle id="breath-puff" cx="-36" cy="-168" r="10" fill="#ffffff" opacity="0" />
+              <!-- Shiver motion lines -->
+              <g id="shiver-lines" stroke="#0b1220" stroke-width="5" stroke-linecap="round" opacity="0.7">
+                <path d="M-54 -128 Q-60 -116 -54 -104" fill="none" />
+                <path d="M54 -128 Q60 -116 54 -104" fill="none" />
+              </g>
+              <!-- Legs -->
+              <path d="M-16 -72 L-22 0 L-38 0" fill="none" stroke="#0b1220" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M16 -72 L22 0 L38 0" fill="none" stroke="#0b1220" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+              <!-- Torso sweater -->
+              <path d="M-28 -148 L28 -148 L34 -68 L-34 -68 Z" fill="#334155" stroke="#0b1220" stroke-width="8" stroke-linejoin="round" />
+              <!-- Cozy scarf -->
+              <rect x="-26" y="-154" width="52" height="16" rx="7" fill="#dc2626" stroke="#0b1220" stroke-width="5" />
+              <!-- Arms (hugging self shivering in Scene 2-3, pulled forward handcuffed in Scene 4) -->
+              <g id="suspect-arms-cold">
+                <path d="M-26 -138 L-40 -106 L12 -98" fill="none" stroke="#334155" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M-26 -138 L-40 -106 L12 -98" fill="none" stroke="#0b1220" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M26 -138 L40 -106 L-12 -98" fill="none" stroke="#334155" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M26 -138 L40 -106 L-12 -98" fill="none" stroke="#0b1220" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <g id="suspect-arms-cuffed" opacity="0">
+                <path d="M-26 -136 L-56 -112 L-72 -106" fill="none" stroke="#334155" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M26 -136 L-48 -98 L-68 -102" fill="none" stroke="#334155" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="-72" cy="-104" r="10" fill="#f8fafc" stroke="#0b1220" stroke-width="5" />
+                <!-- Shiny metallic handcuffs! -->
+                <g id="handcuffs" transform="translate(-80, -104)">
+                  <circle cx="-8" cy="2" r="13" fill="none" stroke="#cbd5e1" stroke-width="6" />
+                  <circle cx="-8" cy="2" r="13" fill="none" stroke="#0b1220" stroke-width="2" />
+                  <circle cx="14" cy="-4" r="13" fill="none" stroke="#cbd5e1" stroke-width="6" />
+                  <circle cx="14" cy="-4" r="13" fill="none" stroke="#0b1220" stroke-width="2" />
+                  <line x1="2" y1="-2" x2="6" y2="-2" stroke="#94a3b8" stroke-width="5" />
+                </g>
+              </g>
+              <!-- Head -->
+              <g id="suspect-head" transform-origin="0 -158">
+                <circle cx="0" cy="-188" r="36" fill="#f8fafc" stroke="#0b1220" stroke-width="8" />
+                <!-- Knit beanie -->
+                <path d="M-36 -196 C-36 -234 36 -234 36 -196 Z" fill="#1e293b" stroke="#0b1220" stroke-width="7" />
+                <rect x="-38" y="-204" width="76" height="14" rx="6" fill="#475569" stroke="#0b1220" stroke-width="5" />
+                <circle cx="0" cy="-232" r="9" fill="#475569" stroke="#0b1220" stroke-width="5" />
+                <!-- Nervous brows & eyes -->
+                <path d="M-20 -196 L-6 -190" stroke="#0b1220" stroke-width="5" stroke-linecap="round" />
+                <path d="M20 -196 L6 -190" stroke="#0b1220" stroke-width="5" stroke-linecap="round" />
+                <circle cx="-12" cy="-182" r="5" fill="#0b1220" />
+                <circle cx="12" cy="-182" r="5" fill="#0b1220" />
+                <!-- Nervous wavy mouth (Scene 2-3) -->
+                <path id="suspect-mouth-nervous" d="M-12 -166 Q-6 -170 0 -166 T12 -166" fill="none" stroke="#0b1220" stroke-width="5" stroke-linecap="round" />
+                <!-- Shocked O-mouth (Scene 4) -->
+                <ellipse id="suspect-mouth-shock" cx="0" cy="-165" rx="9" ry="12" fill="#dc2626" stroke="#0b1220" stroke-width="4" opacity="0" />
+                <!-- Sweat drop -->
+                <path id="sweat-drop" d="M28 -204 Q36 -192 28 -186 Q20 -192 28 -204 Z" fill="#38bdf8" stroke="#0b1220" stroke-width="2.5" opacity="0" />
+              </g>
+              <!-- Pop-up "!" + Diamond caught! (Scene 4) -->
+              <g id="caught-badge" opacity="0" transform="translate(0, -280)">
+                <circle cx="0" cy="0" r="28" fill="#ff3b3b" stroke="#0b1220" stroke-width="5" />
+                <text x="0" y="13" text-anchor="middle" font-family="Montserrat, Arial Black, sans-serif" font-size="38" font-weight="900" fill="#fff">!</text>
+              </g>
+              <g id="diamond-drop" opacity="0" transform="translate(-52, -162)">
+                <polygon points="0,-22 20,-4 0,24 -20,-4" fill="#38bdf8" stroke="#0b1220" stroke-width="5" stroke-linejoin="round" />
+                <polygon points="0,-22 10,-4 0,24 -10,-4" fill="#bae6fd" opacity="0.7" />
+              </g>
+              </g>
+            </g>
+
+            <!-- ==================== DETECTIVE STICKMAN (WALKING IN & ARRESTING) ==================== -->
+            <g transform="translate(172, 1218)">
+              <g id="detective-inner">
+              <ellipse cx="0" cy="4" rx="54" ry="14" fill="#85a4c7" opacity="0.72" />
+              <!-- Legs -->
+              <path d="M-18 -96 L-28 0 L-48 0" fill="none" stroke="#0b1220" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M18 -96 L32 0 L52 0" fill="none" stroke="#0b1220" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
+              <!-- Trench coat body -->
+              <g id="det-body" transform-origin="0 -96">
+                <path d="M-38 -204 L38 -204 L54 -84 L-54 -84 Z" fill="#c79e63" stroke="#0b1220" stroke-width="9" stroke-linejoin="round" />
+                <polygon points="-38,-204 0,-156 -22,-148" fill="#e0bd85" stroke="#0b1220" stroke-width="5" />
+                <polygon points="38,-204 0,-156 22,-148" fill="#e0bd85" stroke="#0b1220" stroke-width="5" />
+                <polygon points="-6,-184 6,-184 10,-128 0,-116 -10,-128" fill="#d93025" stroke="#0b1220" stroke-width="4" />
+                <rect x="-46" y="-128" width="92" height="14" rx="4" fill="#6b4423" stroke="#0b1220" stroke-width="5" />
+                <rect x="-12" y="-131" width="24" height="20" rx="3" fill="#ffd43b" stroke="#0b1220" stroke-width="4" />
+
+                <!-- Right arm holding magnifying glass -->
+                <g id="det-lens-arm" transform-origin="34 -188">
+                  <path d="M34 -188 L78 -164 L106 -196" fill="none" stroke="#c79e63" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M34 -188 L78 -164 L106 -196" fill="none" stroke="#0b1220" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+                  <line x1="106" y1="-194" x2="122" y2="-224" stroke="#6b4423" stroke-width="10" stroke-linecap="round" />
+                  <circle cx="132" cy="-244" r="28" fill="#89d4ff" fill-opacity="0.38" stroke="#ffd43b" stroke-width="7" />
+                  <circle cx="132" cy="-244" r="30" fill="none" stroke="#0b1220" stroke-width="4" />
+                  <path d="M116 -258 Q126 -268 140 -266" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" />
+                </g>
+
+                <!-- Left arm -->
+                <path d="M-36 -188 L-58 -142 L-38 -116" fill="none" stroke="#c79e63" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M-36 -188 L-58 -142 L-38 -116" fill="none" stroke="#0b1220" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+
+                <!-- Head + Fedora -->
+                <g id="det-head" transform-origin="0 -212">
+                  <circle cx="0" cy="-246" r="40" fill="#f8fafc" stroke="#0b1220" stroke-width="9" />
+                  <path d="M-18 -260 L-2 -254" stroke="#0b1220" stroke-width="6" stroke-linecap="round" />
+                  <path d="M6 -256 L22 -262" stroke="#0b1220" stroke-width="6" stroke-linecap="round" />
+                  <circle cx="-10" cy="-244" r="5.5" fill="#0b1220" />
+                  <circle cx="14" cy="-244" r="5.5" fill="#0b1220" />
+                  <path d="M-10 -226 Q4 -218 18 -228" fill="none" stroke="#0b1220" stroke-width="6" stroke-linecap="round" />
+                  <!-- Hat -->
+                  <ellipse cx="0" cy="-276" rx="64" ry="12" fill="#2d241c" stroke="#0b1220" stroke-width="7" />
+                  <path d="M-40 -278 C-36 -318 -14 -326 0 -318 C14 -326 36 -318 40 -278 Z" fill="#46372a" stroke="#0b1220" stroke-width="7" stroke-linejoin="round" />
+                  <path d="M-38 -292 Q0 -284 38 -292 L40 -280 Q0 -272 -40 -280 Z" fill="#ffd43b" stroke="#0b1220" stroke-width="4" />
+                </g>
+              </g>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Story Header UI (Scene 2) -->
+        <div id="world-header" class="safe-zone">
+          <div id="hdr-s2a" class="header-pill" style="opacity: 0; visibility: hidden;">
+            <span class="badge-tag">ESCENA DEL CRIMEN</span>
+            <div class="story-card">Un ladrón robó un <strong>diamante</strong> y se escondió en esta cabaña</div>
+          </div>
+          <div id="hdr-s2b" class="header-pill" style="opacity: 0; visibility: hidden;">
+            <span class="badge-tag">LA COARTADA</span>
+            <div class="story-card">“Llevo <strong>todo el día adentro</strong> porque estoy enfermo”</div>
+          </div>
+          <div id="hdr-s2c" class="header-pill" style="opacity: 0; visibility: hidden;">
+            <span class="badge-tag">ARRESTADO AL INSTANTE</span>
+            <div class="big-banner">¿QUÉ DETALLE LO DELATÓ?</div>
+          </div>
+        </div>
+
+        <!-- Suspect speech bubble (Scene 2b) -->
+        <div id="speech-bubble" style="opacity: 0; visibility: hidden;">
+          ¡Estoy enfermo!<br />No salí en todo el día…
+        </div>
+
+        <!-- 3 Clue Callout Pills (strictly inside Shorts safe zone!) -->
+        <div id="clue-1" class="clue-pill" style="left: 448px; top: 1368px; opacity: 0; visibility: hidden;">
+          <span class="clue-num">1</span>
+          <span>Huellas hacia afuera</span>
+        </div>
+        <div id="clue-2" class="clue-pill" style="left: 56px; top: 1272px; opacity: 0; visibility: hidden;">
+          <span class="clue-num">2</span>
+          <span>Leña en la entrada</span>
+        </div>
+        <div id="clue-3" class="clue-pill" style="left: 526px; top: 816px; opacity: 0; visibility: hidden;">
+          <span class="clue-num">3</span>
+          <span>Ventana cerrada</span>
+        </div>
+
+        <!-- Scene 3: Yellow Animated Countdown Clock (21.10 - 31.60s) -->
+        <div id="countdown-ui" class="safe-zone" style="opacity: 0; visibility: hidden;">
+          <div id="clock-wrap">
+            <svg viewBox="0 0 310 310" width="310" height="310" aria-hidden="true">
+              <!-- Stopwatch top crown & side buttons -->
+              <rect x="131" y="8" width="48" height="24" rx="8" fill="#ffd43b" stroke="#0b1220" stroke-width="8" />
+              <line x1="155" y1="32" x2="155" y2="54" stroke="#0b1220" stroke-width="14" />
+              <rect x="234" y="42" width="34" height="18" rx="6" transform="rotate(42 251 51)" fill="#ffd43b" stroke="#0b1220" stroke-width="7" />
+              <!-- Clock body -->
+              <circle cx="155" cy="170" r="122" fill="#0b1220" stroke="#ffd43b" stroke-width="12" />
+              <circle cx="155" cy="170" r="102" fill="none" stroke="rgba(255,212,59,0.2)" stroke-width="18" />
+              <!-- Animated depleting bright yellow progress arc (circumference ~ 640.9) -->
+              <circle
+                id="clock-ring"
+                cx="155"
+                cy="170"
+                r="102"
+                fill="none"
+                stroke="#ffd43b"
+                stroke-width="18"
+                stroke-linecap="round"
+                transform="rotate(-90 155 170)"
+                stroke-dasharray="640.9"
+                stroke-dashoffset="0"
+              />
+            </svg>
+            <div id="clock-num">
+              <span class="cnum" id="cn-10">10</span>
+              <span class="cnum" id="cn-9">9</span>
+              <span class="cnum" id="cn-8">8</span>
+              <span class="cnum" id="cn-7">7</span>
+              <span class="cnum" id="cn-6">6</span>
+              <span class="cnum" id="cn-5">5</span>
+              <span class="cnum" id="cn-4">4</span>
+              <span class="cnum" id="cn-3">3</span>
+              <span class="cnum" id="cn-2">2</span>
+              <span class="cnum" id="cn-1">1</span>
+              <span class="cnum" id="cn-0">0</span>
+            </div>
+          </div>
+          <div id="countdown-cta">PAUSA Y COMENTA<br />TU RESPUESTA</div>
+        </div>
+
+        <!-- Scene 4: Solution Reveal UI (31.60 - 43.12s) -->
+        <div id="reveal-ui" class="safe-zone" style="opacity: 0; visibility: hidden;">
+          <div id="reveal-title">¡LAS HUELLAS!</div>
+          <div id="reveal-explain">
+            Solo salen hacia afuera:<br />
+            <strong>¡Entró caminando de espaldas!</strong>
+          </div>
+        </div>
+
+        <div id="reveal-cta" style="opacity: 0; visibility: hidden;">
+          <div id="cta-box">
+            <div id="cta-q">¿LO ADIVINASTE?</div>
+            <div id="cta-main">SÍGUEME PARA MÁS ENIGMAS</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtle Alert Flash -->
+      <div id="red-flash" data-layout-ignore></div>
+
+      <!-- Falling Snowflakes Overlay (deterministic JS generated) -->
+      <svg id="snow-layer" viewBox="0 0 1080 1920" data-layout-ignore aria-hidden="true"></svg>
+
+      <!-- Cinematic Vignette -->
+      <div id="vignette" data-layout-ignore></div>
+
+      <!-- ==================== AUDIO TRACKS ==================== -->
+      <!-- Ambient soft winter wind & subtle mystery sub-drone -->
+      <audio id="amb-wind" class="clip" src="assets/sfx/winter_wind.mp3" data-start="0.0" data-duration="43.12" data-volume="0.22" data-track-index="3"></audio>
+      <audio id="amb-drone" class="clip" src="assets/sfx/mystery_drone.mp3" data-start="0.0" data-duration="43.12" data-volume="0.10" data-track-index="4"></audio>
+
+      <!-- Scene 1: Hook Narration + subtle hit -->
+      <audio id="vo-hook" class="clip" src="assets/voice/hook.mp3" data-start="0.25" data-duration="4.859" data-volume="1.0" data-track-index="5"></audio>
+      <audio id="sfx-hook-hit" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="0.02" data-duration="0.65" data-fade-out="0.22" data-volume="0.24" data-track-index="6"></audio>
+
+      <!-- Scene 2: Crime Scene Narration + transition & clue pops -->
+      <audio id="sfx-s2-whoosh" class="clip" src="assets/sfx/whoosh.mp3" data-start="5.38" data-duration="0.48" data-volume="0.22" data-track-index="6"></audio>
+      <audio id="vo-s2-a" class="clip" src="assets/voice/s2_a.mp3" data-start="5.85" data-duration="3.318" data-volume="1.0" data-track-index="5"></audio>
+      <audio id="vo-s2-b" class="clip" src="assets/voice/s2_b.mp3" data-start="9.95" data-duration="3.553" data-volume="1.0" data-track-index="5"></audio>
+      <audio id="vo-s2-c" class="clip" src="assets/voice/s2_c.mp3" data-start="14.55" data-duration="5.433" data-volume="1.0" data-track-index="5"></audio>
+
+      <audio id="sfx-clue-1" class="clip" src="assets/sfx/pop.mp3" data-start="14.70" data-duration="0.35" data-volume="0.18" data-track-index="6"></audio>
+      <audio id="sfx-clue-2" class="clip" src="assets/sfx/pop.mp3" data-start="15.95" data-duration="0.35" data-volume="0.18" data-track-index="6"></audio>
+      <audio id="sfx-clue-3" class="clip" src="assets/sfx/pop.mp3" data-start="17.20" data-duration="0.35" data-volume="0.18" data-track-index="6"></audio>
+
+      <!-- Scene 3: 10-second Clock Tick-Tock Countdown -->
+      <audio id="sfx-tick-tock" class="clip" src="assets/sfx/tick_tock_10s.mp3" data-start="21.10" data-duration="10.05" data-volume="0.58" data-track-index="6"></audio>
+
+      <!-- Scene 4: Solution Reveal Alert, Handcuffs & Narration (HARD CUT at 43.12s!) -->
+      <audio id="sfx-reveal-alert" class="clip" src="assets/sfx/reveal_alert.mp3" data-start="31.60" data-duration="1.25" data-volume="0.38" data-track-index="6"></audio>
+      <audio id="vo-s4-a" class="clip" src="assets/voice/s4_a.mp3" data-start="31.70" data-duration="0.731" data-volume="1.0" data-track-index="5"></audio>
+      <audio id="vo-s4-b" class="clip" src="assets/voice/s4_b.mp3" data-start="32.85" data-duration="6.060" data-volume="1.0" data-track-index="5"></audio>
+      <audio id="sfx-handcuffs" class="clip" src="assets/sfx/handcuffs.mp3" data-start="35.30" data-duration="0.45" data-volume="0.52" data-track-index="6"></audio>
+      <audio id="vo-s4-c" class="clip" src="assets/voice/s4_c.mp3" data-start="39.45" data-duration="3.631" data-volume="1.0" data-track-index="5"></audio>
+      <audio id="sfx-cta-chime" class="clip" src="assets/sfx/chime.mp3" data-start="39.45" data-duration="0.65" data-fade-out="0.2" data-volume="0.18" data-track-index="6"></audio>
+    </div>
+
+    <script>
+      // Deterministic pseudo-random helper (no Math.random!)
+      function seeded(i, salt) {
+        const x = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453123;
+        return x - Math.floor(x);
+      }
+
+      const ns = "http://www.w3.org/2000/svg";
+
+      // Generate deterministic twinkling stars
+      const starsGroup = document.getElementById("stars-group");
+      const starEls = [];
+      for (let i = 0; i < 42; i++) {
+        const s = document.createElementNS(ns, "circle");
+        const cx = 40 + seeded(i, 1) * 1000;
+        const cy = 40 + seeded(i, 2) * 760;
+        const r = 1.6 + seeded(i, 3) * 3.2;
+        s.setAttribute("cx", cx.toFixed(1));
+        s.setAttribute("cy", cy.toFixed(1));
+        s.setAttribute("r", r.toFixed(1));
+        s.setAttribute("fill", i % 5 === 0 ? "#ffe8a3" : "#e2eeff");
+        s.setAttribute("opacity", (0.35 + seeded(i, 4) * 0.55).toFixed(2));
+        starsGroup.appendChild(s);
+        starEls.push({ el: s, phase: seeded(i, 5) * 4 });
+      }
+
+      // Generate deterministic gently falling snowflakes across 0..43.12s
+      const snowLayer = document.getElementById("snow-layer");
+      const flakeSpecs = [];
+      for (let i = 0; i < 44; i++) {
+        const f = document.createElementNS(ns, "circle");
+        const startX = seeded(i, 11) * 1080;
+        const r = 3.2 + seeded(i, 12) * 6.4;
+        const op = 0.35 + seeded(i, 13) * 0.55;
+        const startY = -40 - seeded(i, 14) * 1900;
+        const dur = 6.5 + seeded(i, 15) * 6.0;
+        const drift = (seeded(i, 16) - 0.5) * 110;
+        f.setAttribute("cx", startX.toFixed(1));
+        f.setAttribute("cy", "0");
+        f.setAttribute("r", r.toFixed(1));
+        f.setAttribute("fill", "#f4f9ff");
+        f.setAttribute("opacity", op.toFixed(2));
+        snowLayer.appendChild(f);
+        flakeSpecs.push({ el: f, startY, dur, drift, phase: seeded(i, 17) * dur });
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const TOTAL = 43.12;
+
+      // Animate stars gently twinkling
+      starEls.forEach(({ el, phase }, idx) => {
+        if (idx % 3 !== 0) return;
+        for (let t = phase; t < TOTAL - 1.5; t += 4.2) {
+          tl.to(el, { opacity: 0.18, duration: 0.9, ease: "sine.inOut" }, t);
+          tl.to(el, { opacity: 0.92, duration: 0.9, ease: "sine.inOut" }, t + 0.9);
+        }
+      });
+
+      // Deterministic continuous snowfall loop across the entire timeline
+      flakeSpecs.forEach(({ el, startY, dur, drift, phase }) => {
+        // Place each flake seamlessly along its vertical path
+        const firstT = -phase;
+        let cur = 0;
+        const initialProgress = ((0 - firstT) % dur) / dur;
+        const initY = startY + (2060 - startY) * initialProgress;
+        // Split cleanly into forward deterministic cycles starting at t=0
+        const firstDur = dur * (1 - initialProgress);
+        tl.set(el, { y: initY, x: 0 }, 0);
+        tl.to(el, { y: 2040, x: drift, duration: firstDur, ease: "none" }, 0);
+        cur = firstDur;
+        while (cur < TOTAL) {
+          const stepDur = Math.min(dur, TOTAL - cur);
+          const endY = -30 + 2070 * (stepDur / dur);
+          const endX = drift * (stepDur / dur);
+          tl.set(el, { y: -30, x: 0 }, cur);
+          tl.to(el, { y: endY, x: endX, duration: stepDur, ease: "none" }, cur);
+          cur += dur;
+        }
+      });
+
+      // ==================== SCENE 1: HOOK (0.00 - 5.45s) ====================
+      tl.set("#hook-kicker", { scale: 0.6, y: -16, autoAlpha: 0 }, 0);
+      tl.set("#hook-title", { scale: 0.85, y: 18, autoAlpha: 0 }, 0);
+      tl.set("#hook-sub", { y: 22, autoAlpha: 0 }, 0);
+      tl.set("#hook-lens", { scale: 0.82, rotation: -6 }, 0);
+      tl.set("#hook-detective", { y: 36, autoAlpha: 1 }, 0);
+
+      tl.to("#hook-kicker", { scale: 1, y: 0, autoAlpha: 1, duration: 0.34, ease: "back.out(1.8)" }, 0.05);
+      tl.to("#hook-title", { scale: 1, y: 0, autoAlpha: 1, duration: 0.42, ease: "back.out(1.5)" }, 0.14);
+      tl.to("#hook-sub", { y: 0, autoAlpha: 1, duration: 0.38, ease: "power2.out" }, 1.95);
+
+      // Detective pushes magnifying glass dramatically toward camera!
+      tl.to("#hook-detective", { y: 0, duration: 0.45, ease: "power2.out" }, 0.05);
+      tl.to("#hook-lens", { scale: 1.24, rotation: 4, duration: 1.15, ease: "back.out(1.4)" }, 0.25);
+      tl.to("#hook-lens", { scale: 1.32, rotation: 0, duration: 3.2, ease: "sine.inOut" }, 1.6);
+      tl.to("#hook-det-head", { rotation: -4, duration: 0.6, ease: "power2.out" }, 0.4);
+      tl.to("#hook-det-head", { rotation: 3, duration: 0.8, ease: "sine.inOut" }, 2.6);
+
+      // Detective blink in hook
+      tl.to("#hook-eyes", { scaleY: 0.1, transformOrigin: "center center", duration: 0.06 }, 2.1);
+      tl.to("#hook-eyes", { scaleY: 1, duration: 0.08 }, 2.18);
+      tl.to("#hook-eyes", { scaleY: 0.1, duration: 0.06 }, 4.2);
+      tl.to("#hook-eyes", { scaleY: 1, duration: 0.08 }, 4.28);
+
+      // Smooth punch-out exit right before Scene 2
+      tl.to("#scene-hook", { autoAlpha: 0, duration: 0.25, ease: "power2.in" }, 5.2);
+
+      // ==================== SCENE 2: CRIME SCENE (5.45 - 21.10s) ====================
+      tl.set("#camera-rig", { scale: 1.0, x: 0, y: 0 }, 5.45);
+      tl.set("#detective-inner", { x: -240, y: 0 }, 5.45);
+      tl.set("#scene-world", { autoAlpha: 0 }, 5.45);
+      tl.to("#scene-world", { autoAlpha: 1, duration: 0.35, ease: "power2.out" }, 5.45);
+
+      // Chimney smoke gentle drift (deterministic cycles across scenes 2-4)
+      for (let st = 5.45; st < TOTAL - 3.5; st += 3.6) {
+        tl.fromTo("#smoke-1", { y: 0, x: 0, opacity: 0.5 }, { y: -65, x: 18, opacity: 0.05, duration: 3.5, ease: "sine.out" }, st);
+        tl.fromTo("#smoke-2", { y: 0, x: 0, opacity: 0.36 }, { y: -72, x: 24, opacity: 0.04, duration: 3.5, ease: "sine.out" }, st + 0.1);
+        tl.fromTo("#smoke-3", { y: 0, x: 0, opacity: 0.22 }, { y: -78, x: 30, opacity: 0.02, duration: 3.5, ease: "sine.out" }, st + 0.2);
+      }
+
+      // Suspect shivering continuously (deterministic shake from 5.6s to 31.6s)
+      for (let sh = 5.6; sh < 31.5; sh += 0.22) {
+        tl.to("#suspect-inner", { x: 4, duration: 0.055, ease: "none" }, sh);
+        tl.to("#suspect-inner", { x: -4, duration: 0.055, ease: "none" }, sh + 0.055);
+        tl.to("#suspect-inner", { x: 2, duration: 0.055, ease: "none" }, sh + 0.11);
+        tl.to("#suspect-inner", { x: 0, duration: 0.055, ease: "none" }, sh + 0.165);
+      }
+      // Suspect cold breath puffs
+      for (let bp = 6.2; bp < 30.8; bp += 2.6) {
+        tl.fromTo(
+          "#breath-puff",
+          { x: 0, y: 0, scale: 0.5, opacity: 0.72 },
+          { x: -34, y: -24, scale: 1.9, opacity: 0, duration: 1.15, ease: "power1.out" },
+          bp
+        );
+      }
+
+      // Header 2a: Diamond stolen & cabin
+      tl.fromTo("#hdr-s2a", { y: -20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, ease: "power2.out" }, 5.65);
+      tl.to("#hdr-s2a", { autoAlpha: 0, y: -12, duration: 0.25 }, 9.65);
+
+      // Header 2b: Alibi + Suspect speech bubble
+      tl.fromTo("#hdr-s2b", { y: -20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, ease: "power2.out" }, 9.9);
+      tl.fromTo("#speech-bubble", { scale: 0.75, y: 16, autoAlpha: 0 }, { scale: 1, y: 0, autoAlpha: 1, duration: 0.34, ease: "back.out(1.7)" }, 10.05);
+      tl.to("#sweat-drop", { opacity: 1, duration: 0.25 }, 10.8);
+      tl.to("#hdr-s2b", { autoAlpha: 0, y: -12, duration: 0.25 }, 14.15);
+      tl.to("#speech-bubble", { autoAlpha: 0, scale: 0.85, duration: 0.25 }, 14.15);
+
+      // Detective strides into the crime scene holding magnifying glass
+      tl.to("#detective-inner", { x: 25, duration: 1.35, ease: "power2.out" }, 13.55);
+      tl.to("#det-lens-arm", { rotation: 16, duration: 0.65, ease: "sine.inOut" }, 14.6);
+      tl.to("#det-lens-arm", { rotation: -6, duration: 0.7, ease: "sine.inOut" }, 15.8);
+      tl.to("#det-lens-arm", { rotation: -18, duration: 0.7, ease: "sine.inOut" }, 17.0);
+      tl.to("#det-lens-arm", { rotation: 6, duration: 0.6, ease: "sine.inOut" }, 18.2);
+
+      // Header 2c: Question + 3 key clue details pop in!
+      tl.fromTo("#hdr-s2c", { y: -20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.38, ease: "back.out(1.5)" }, 14.45);
+
+      // Clue 1: Footprints
+      tl.fromTo("#clue-1", { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.32, ease: "back.out(1.8)" }, 14.70);
+      tl.to("#hl-footprints", { opacity: 0.92, duration: 0.25 }, 14.70);
+      tl.to("#hl-footprints", { opacity: 0.25, duration: 0.4 }, 15.75);
+
+      // Clue 2: Stacked Firewood
+      tl.fromTo("#clue-2", { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.32, ease: "back.out(1.8)" }, 15.95);
+      tl.to("#hl-firewood", { opacity: 0.92, duration: 0.25 }, 15.95);
+      tl.to("#hl-firewood", { opacity: 0.22, duration: 0.4 }, 17.0);
+
+      // Clue 3: Closed Window
+      tl.fromTo("#clue-3", { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.32, ease: "back.out(1.8)" }, 17.20);
+      tl.to("#hl-window", { opacity: 0.92, duration: 0.25 }, 17.20);
+      tl.to("#hl-window", { opacity: 0.22, duration: 0.4 }, 18.35);
+
+      // Hide Scene 2 header right as countdown starts
+      tl.to("#hdr-s2c", { autoAlpha: 0, duration: 0.25 }, 20.85);
+
+      // ==================== SCENE 3: COUNTDOWN 10 -> 0 (21.10 - 31.60s) ====================
+      tl.fromTo("#countdown-ui", { scale: 0.72, y: -24, autoAlpha: 0 }, { scale: 1, y: 0, autoAlpha: 1, duration: 0.38, ease: "back.out(1.6)" }, 21.10);
+
+      // Smooth slow camera zoom toward the front of the cabin during countdown!
+      tl.to("#camera-rig", { scale: 1.24, x: -24, y: -38, duration: 10.2, ease: "sine.inOut" }, 21.10);
+
+      // Yellow ring depletes smoothly from full to empty over exactly 10.0s
+      tl.to("#clock-ring", { strokeDashoffset: 640.9, duration: 10.0, ease: "none" }, 21.10);
+
+      // 100% seek-safe deterministic countdown digits 10 -> 0 (stacked spans toggled via autoAlpha)
+      for (let i = 0; i <= 10; i++) {
+        const val = 10 - i;
+        const tTick = 21.10 + i * 1.0;
+        const sel = `#cn-${val}`;
+        if (i > 0) {
+          tl.set(`#cn-${val + 1}`, { autoAlpha: 0 }, tTick);
+        }
+        tl.set(sel, { autoAlpha: 1, color: val <= 3 && val > 0 ? "#ff5a5a" : "#ffd43b" }, tTick);
+        tl.fromTo(sel, { scale: 1.28 }, { scale: 1.0, duration: 0.26, ease: "back.out(2.0)" }, tTick);
+        if (val <= 3 && val > 0) {
+          tl.to(sel, { color: "#ffd43b", duration: 0.32 }, tTick + 0.18);
+        }
+      }
+
+      // Hide countdown cleanly right on reveal!
+      tl.to("#countdown-ui", { autoAlpha: 0, scale: 0.8, duration: 0.2 }, 31.42);
+
+      // ==================== SCENE 4: SOLUTION & HARD CUT (31.60 - 43.12s) ====================
+      // Dramatic red flash + snap camera framing onto footprints & arrest!
+      tl.fromTo("#red-flash", { opacity: 0.85 }, { opacity: 0, duration: 0.65, ease: "power2.out" }, 31.60);
+      tl.to("#camera-rig", { scale: 1.18, x: -42, y: -56, duration: 0.48, ease: "expo.out" }, 31.60);
+
+      // Dim clues 2 & 3 so eyes snap strictly to the footprints!
+      tl.to("#clue-2, #clue-3, #hl-firewood, #hl-window", { opacity: 0, duration: 0.25 }, 31.60);
+      tl.to("#hl-footprints", { opacity: 0, duration: 0.15 }, 31.60);
+      tl.to("#clue-1", { scale: 1.14, borderColor: "#ff3b3b", x: -20, y: 24, duration: 0.35, ease: "back.out(1.8)" }, 31.65);
+
+      // Animated red circle draws around the footprints!
+      tl.set("#reveal-circle", { opacity: 1 }, 31.62);
+      tl.to("#reveal-circle", { strokeDashoffset: 0, duration: 0.72, ease: "power2.out" }, 31.62);
+      // Subtle pulse on red circle
+      tl.to("#reveal-circle", { scale: 1.04, transformOrigin: "662px 1256px", duration: 0.35, ease: "sine.inOut" }, 32.5);
+      tl.to("#reveal-circle", { scale: 1.0, duration: 0.35, ease: "sine.inOut" }, 32.85);
+
+      // Show bold "¡LAS HUELLAS!" reveal UI
+      tl.fromTo("#reveal-ui", { scale: 0.75, y: -22, autoAlpha: 0 }, { scale: 1, y: 0, autoAlpha: 1, duration: 0.38, ease: "back.out(1.8)" }, 31.65);
+
+      // Show red directional arrow ("SOLO SALEN ->")
+      tl.fromTo("#reveal-arrow", { opacity: 0, x: -26 }, { opacity: 1, x: 0, duration: 0.55, ease: "power2.out" }, 32.90);
+
+      // Detective dashes next to suspect and handcuffs him! (sfx-handcuffs hits at 35.30s)
+      tl.to("#detective-inner", { x: 175, duration: 0.45, ease: "power3.out" }, 34.85);
+      tl.to("#suspect-inner", { y: -18, duration: 0.14, ease: "power2.out" }, 35.30);
+      tl.to("#suspect-inner", { y: 0, duration: 0.18, ease: "bounce.out" }, 35.44);
+      tl.set("#suspect-arms-cold", { opacity: 0 }, 35.30);
+      tl.set("#suspect-arms-cuffed", { opacity: 1 }, 35.30);
+      tl.set("#suspect-mouth-nervous", { opacity: 0 }, 35.30);
+      tl.set("#suspect-mouth-shock", { opacity: 1 }, 35.30);
+      tl.set("#shiver-lines", { opacity: 0 }, 35.30);
+      tl.fromTo("#caught-badge", { scale: 0.2, opacity: 0 }, { scale: 1.15, opacity: 1, duration: 0.22, ease: "back.out(2.2)" }, 35.30);
+      tl.to("#caught-badge", { scale: 1, duration: 0.18 }, 35.52);
+      // Dropped stolen diamond pops out!
+      tl.fromTo("#diamond-drop", { y: 0, x: 0, scale: 0.3, opacity: 0 }, { y: 120, x: -32, scale: 1.1, opacity: 1, duration: 0.55, ease: "bounce.out" }, 35.35);
+
+      // Cleanly hide clue-1 right before bottom CTA enters so zero overlap!
+      tl.to("#clue-1", { autoAlpha: 0, duration: 0.2 }, 39.25);
+
+      // Final CTA pops right when "¿Lo adivinaste? Sígueme para más enigmas." starts
+      tl.fromTo("#reveal-cta", { y: 34, scale: 0.85, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.36, ease: "back.out(1.7)" }, 39.42);
+      tl.to("#cta-box", { scale: 1.04, duration: 0.26, ease: "sine.inOut" }, 41.2);
+      tl.to("#cta-box", { scale: 1.0, duration: 0.26, ease: "sine.inOut" }, 41.46);
+
+      // HARD CUT at 43.12s (end of timeline — zero fade-out!)
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

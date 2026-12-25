@@ -1,0 +1,11 @@
+{
+  "name": "miguel-enigma-1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.10.71 preview",
+    "check": "npx --yes hyperframes@0.10.71 check",
+    "render": "npx --yes hyperframes@0.10.71 render",
+    "share": "npx --yes hyperframes@0.10.71 share"
+  }
+}
